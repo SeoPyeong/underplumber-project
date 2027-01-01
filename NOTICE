@@ -1,0 +1,12 @@
+underPlumber Project Open-Weights Models
+Copyright 2026-2027 SeoPyeong and underPlumber Project Contributors
+
+Licensed under the Apache License, Version 2.0 (the "License").
+
+All model weights in this distribution were trained from scratch (random initialization)
+exclusively on public monolingual Toki Pona corpora and serialized in standard
+LlamaForCausalLM (`safetensors`) and `ggml` / `llama.cpp` (`GGUF v3`) formats
+with zero custom execution code (`trust_remote_code: false`).
+
+See `THIRD_PARTY_NOTICES.md` for upstream open-source format specifications
+and public Toki Pona corpus attributions.

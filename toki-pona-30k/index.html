@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>underPlumber v1.2 — Sub-40KB L1-Cache Micro-LLaMA Browser Console</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Top Header -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-6 border-b border-slate-800/90">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30 mono">
+            Cartridge 01 · v1.2 Live
+          </span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mono">
+            &lt; 40,976 Bytes GGUF
+          </span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 mono">
+            100% Client-Side ($0 Server)
+          </span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          underPlumber <span class="text-sky-400 mono font-semibold">toki-pona-30k</span>
+        </h1>
+        <p class="text-sm text-slate-400 mt-1">
+          29,344-parameter (<span class="mono text-slate-300">4L · d=32 · d_ff=32 · GQA 4:2</span>) L1-cache native <span class="mono text-slate-300">LlamaForCausalLM</span> running directly in your browser.
+        </p>
+      </div>
+
+      <!-- Cartridge Status Pill -->
+      <div class="flex items-center gap-3 bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-3">
+        <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+        <div class="min-w-0">
+          <div id="statusTitle" class="text-xs font-semibold text-slate-200 truncate">Auto-Mounting v1.2 GGUF Cartridge...</div>
+          <div id="statusSub" class="text-[11px] text-slate-400 mono truncate">Probing Space root &amp; Hugging Face Hub</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Cartridge Loader Bar -->
+    <section class="mt-5 bg-slate-900/75 border border-slate-800 rounded-2xl p-4 sm:p-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <div class="lg:col-span-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <label for="ggufUrlInput" class="block text-xs font-medium text-slate-400">
+              Cartridge Source (<span class="mono text-slate-300">Space Root</span> or <span class="mono text-slate-300">SeoPyeong/underPlumber-toki-pona-30k</span>)
+            </label>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" data-variant="underPlumber-toki-pona-30k-4l-q8_0.gguf" class="variant-btn px-2 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-[10px] mono text-sky-200 hover:bg-sky-500/30 transition">
+                4L Q8_0 (37.6 KiB)
+              </button>
+              <button type="button" data-variant="underPlumber-toki-pona-30k-4l-q4_0.gguf" class="variant-btn px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] mono text-slate-300 hover:bg-slate-700 transition">
+                4L Q4_0 (23.4 KiB)
+              </button>
+              <button type="button" data-variant="underPlumber-toki-pona-30k-3l-q8_0.gguf" class="variant-btn px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] mono text-slate-300 hover:bg-slate-700 transition">
+                3L Q8_0 (38.5 KiB)
+              </button>
+              <button type="button" data-variant="underPlumber-toki-pona-30k-2l-q4_0.gguf" class="variant-btn px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] mono text-slate-300 hover:bg-slate-700 transition">
+                2L Q4_0 (21.3 KiB)
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="ggufUrlInput"
+              type="text"
+              value="https://huggingface.co/SeoPyeong/underPlumber-toki-pona-30k/resolve/main/underPlumber-toki-pona-30k-4l-q8_0.gguf"
+              class="flex-1 bg-slate-950 border border-slate-800 focus:border-sky-500 focus:outline-none rounded-lg px-3 py-2 text-xs mono text-slate-200"
+              placeholder="https://huggingface.co/SeoPyeong/underPlumber-toki-pona-30k/resolve/main/underPlumber-toki-pona-30k-4l-q8_0.gguf"
+            />
+            <div class="flex gap-2">
+              <button id="btnFetchUrl" type="button" class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white text-xs font-semibold transition whitespace-nowrap">
+                Fetch GGUF
+              </button>
+              <button id="btnPresetHub" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition whitespace-nowrap">
+                HF Hub URL
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Local File Drop / Browse -->
+        <div class="lg:col-span-5">
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">
+            Instant Local Mount (Drag &amp; Drop any <span class="mono text-slate-300">v1.2 Q8_0 / Q4_0 .gguf</span>)
+          </label>
+          <label
+            id="dropZone"
+            for="ggufFileInput"
+            class="flex items-center justify-between gap-3 px-3.5 py-2 rounded-lg border border-dashed border-slate-700 hover:border-sky-400 bg-slate-950/70 cursor-pointer transition"
+          >
+            <span class="text-xs text-slate-300 truncate">Drop <span class="mono text-sky-300">.gguf</span> file here or click to browse</span>
+            <span class="px-2.5 py-1 rounded bg-slate-800 text-[11px] font-medium text-slate-200 shrink-0">Browse</span>
+            <input id="ggufFileInput" type="file" accept=".gguf,application/octet-stream" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Engine Selector & Telemetry Strip -->
+      <div class="mt-4 pt-3.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="text-slate-400">Runtime Engine:</span>
+          <select id="engineSelect" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs mono text-slate-200 focus:border-sky-500 focus:outline-none">
+            <option value="native_js">KV-Cached TypedArray GGUF Engine (0 KB WASM, Instant)</option>
+            <option value="wllama_wasm">wllama 4.1.0 WebAssembly (llama.cpp CDN)</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 mono text-[11px] text-slate-400">
+          <span>Size: <strong id="metricBytes" class="text-slate-200">38,464 B (37.56 KiB)</strong></span>
+          <span>Params: <strong id="metricParams" class="text-slate-200">29,344</strong></span>
+          <span>Shape: <strong id="metricShape" class="text-slate-200">4L · d=32 · KV=2 · FFN=32</strong></span>
+          <span>Speed: <strong id="metricSpeed" class="text-emerald-400">— tok/s</strong></span>
+        </div>
+      </div>
+
+      <!-- Feedback Toast Banner -->
+      <div id="bannerBox" class="hidden mt-3 rounded-lg px-3.5 py-2.5 text-xs border"></div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="mt-6 flex items-center gap-2 border-b border-slate-800 overflow-x-auto">
+      <button type="button" data-tab="console" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-sky-400 text-sky-300 transition whitespace-nowrap">
+        Interactive Console
+      </button>
+      <button type="button" data-tab="inspector" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition whitespace-nowrap">
+        GGUF &amp; L1 Cache Inspector
+      </button>
+      <button type="button" data-tab="deploy" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition whitespace-nowrap">
+        Static Space Deploy Guide
+      </button>
+    </nav>
+
+    <!-- TAB 1: Interactive Console -->
+    <main id="tab-console" class="tab-panel mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Chat / Poetry Column -->
+      <div class="lg:col-span-8 flex flex-col bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden">
+        <!-- Preset Bar -->
+        <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] text-slate-400 mr-1">Presets:</span>
+            <button type="button" data-preset="toki. sina pilin seme?" class="preset-chip px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] mono text-slate-200 transition">
+              Greeting
+            </button>
+            <button type="button" data-preset="mun pimeja li lon insa pi telo suli. sina lukin e seme?" class="preset-chip px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] mono text-slate-200 transition">
+              Poetry Verse 1
+            </button>
+            <button type="button" data-preset="telo suli li kalama suwi lon poka ma." class="preset-chip px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] mono text-slate-200 transition">
+              Poetry Verse 2
+            </button>
+            <button type="button" data-preset="mi jo e kala suli." class="preset-chip px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] mono text-sky-300 border border-sky-500/30 transition">
+              1. Store Fact
+            </button>
+            <button type="button" data-preset="mi jo e seme?" class="preset-chip px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] mono text-emerald-300 border border-emerald-500/30 transition">
+              2. Recall (seme?)
+            </button>
+            <button type="button" data-preset="suno li kama la" class="preset-chip px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] mono text-amber-300 border border-amber-500/30 transition">
+              Open Clause (la)
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnRunRecallDemo" type="button" class="px-2.5 py-1 rounded-md bg-emerald-600/25 hover:bg-emerald-600/35 border border-emerald-500/40 text-[11px] font-medium text-emerald-200 transition">
+              3-Turn Recall Demo
+            </button>
+            <button id="btnCopyChat" type="button" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 transition">
+              Copy
+            </button>
+            <button id="btnClearChat" type="button" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 transition">
+              Reset Context
+            </button>
+          </div>
+        </div>
+
+        <!-- Messages Stream -->
+        <div id="chatStream" class="p-4 sm:p-5 space-y-3 h-[390px] overflow-y-auto bg-slate-950/50"></div>
+
+        <!-- Input Form -->
+        <form id="chatForm" class="p-3 sm:p-4 bg-slate-900 border-t border-slate-800 flex flex-col sm:flex-row gap-2.5">
+          <input
+            id="promptInput"
+            type="text"
+            value="mun pimeja li lon insa pi telo suli. sina lukin e seme?"
+            class="flex-1 bg-slate-950 border border-slate-800 focus:border-sky-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm mono text-slate-100"
+            placeholder="Type lowercase Toki Pona (e.g. mi jo e kala suli. -> mi jo e seme?)"
+            autocomplete="off"
+          />
+          <button
+            id="btnSend"
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white text-sm font-semibold transition shrink-0"
+          >
+            Generate
+          </button>
+        </form>
+      </div>
+
+      <!-- Right Controls & Live Sampling Column -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-white">Sampling &amp; v1.2 Controls</h2>
+            <button id="btnVocabModal" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] mono text-sky-300 transition">
+              V=140 Lexicon
+            </button>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="tempSlider" class="text-slate-400">Temperature</label>
+              <span id="tempVal" class="mono text-sky-300">0.72</span>
+            </div>
+            <input id="tempSlider" type="range" min="0" max="1.2" step="0.01" value="0.72" class="w-full accent-sky-500" />
+            <div class="flex justify-between text-[10px] text-slate-500 mt-0.5">
+              <span>0.00 (Greedy)</span>
+              <span>0.72 (Default)</span>
+              <span>1.20</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="topPSlider" class="text-slate-400">Top-P (Nucleus, Top-K=8)</label>
+              <span id="topPVal" class="mono text-sky-300">0.90</span>
+            </div>
+            <input id="topPSlider" type="range" min="0.5" max="1.0" step="0.05" value="0.90" class="w-full accent-sky-500" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="maxTokSlider" class="text-slate-400">Max New Tokens</label>
+              <span id="maxTokVal" class="mono text-sky-300">28</span>
+            </div>
+            <input id="maxTokSlider" type="range" min="8" max="64" step="4" value="28" class="w-full accent-sky-500" />
+          </div>
+
+          <div class="pt-3 border-t border-slate-800 space-y-2.5 text-xs">
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input id="chkNormalizeTurn" type="checkbox" checked class="mt-0.5 accent-sky-500 rounded" />
+              <span class="text-slate-300">
+                <strong>Normalize turn punctuation</strong>
+                <span class="block text-[11px] text-slate-400">Converts <span class="mono">!</span> to <span class="mono">.</span>, appends <span class="mono">?</span> on <span class="mono">seme</span> / <span class="mono">X ala X</span>, and preserves open <span class="mono">la</span> clauses.</span>
+              </span>
+            </label>
+
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input id="chkSlidingWindow" type="checkbox" checked class="mt-0.5 accent-sky-500 rounded" />
+              <span class="text-slate-300">
+                <strong>BOS + 14-turn sliding window (<span class="mono">win=14</span>)</strong>
+                <span class="block text-[11px] text-slate-400">Pins <span class="mono">&lt;BOS&gt;</span> at position 0 and slides across the latest 14 turns (168-token horizon) for unbounded multi-turn chat.</span>
+              </span>
+            </label>
+
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input id="chkStopSentence" type="checkbox" checked class="mt-0.5 accent-sky-500 rounded" />
+              <span class="text-slate-300">
+                <strong>Single-turn clause stop</strong>
+                <span class="block text-[11px] text-slate-400">Stops cleanly at the first sentence boundary (<span class="mono">.</span> or <span class="mono">?</span>) matching <span class="mono">showcase_cli.py</span>.</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Context Window Meter -->
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span class="text-slate-400 font-medium">Active Context (<span id="winModeBadge" class="mono text-sky-300">win=14</span>)</span>
+            <span id="ctxCountLabel" class="mono text-slate-200">1 / 512 tokens</span>
+          </div>
+          <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+            <div id="ctxBar" class="h-full bg-sky-500 transition-all" style="width: 0.5%"></div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2">
+            Write common Toki Pona words in lowercase (<span class="mono text-slate-300">mi</span>, <span class="mono text-slate-300">sina</span>, <span class="mono text-slate-300">pona</span>). All inference runs 100% locally in your browser.
+          </p>
+        </div>
+      </aside>
+    </main>
+
+    <!-- TAB 2: GGUF & L1 Cache Inspector -->
+    <section id="tab-inspector" class="tab-panel hidden mt-6 space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Cartridge Budget Meter -->
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-semibold text-white">8-Bit ROM Cartridge Ceiling (40,976 B)</h3>
+            <span id="romPctLabel" class="text-xs mono text-emerald-300">93.9% of ceiling</span>
+          </div>
+          <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+            <div id="romBar" class="h-full bg-emerald-500 transition-all" style="width: 93.9%"></div>
+          </div>
+          <div class="mt-2.5 flex justify-between text-[11px] mono text-slate-400">
+            <span id="romBytesDetail">38,464 Bytes (v1.2 4L Q8_0)</span>
+            <span>Max: 40,976 B</span>
+          </div>
+        </div>
+
+        <!-- CPU L1d Cache Meter -->
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-semibold text-white">Single-Core L1 Data Cache (48 KiB Typical)</h3>
+            <span id="l1PctLabel" class="text-xs mono text-sky-300">78.3% of 48 KiB L1d</span>
+          </div>
+          <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+            <div id="l1Bar" class="h-full bg-sky-500 transition-all" style="width: 78.3%"></div>
+          </div>
+          <div class="mt-2.5 flex justify-between text-[11px] mono text-slate-400">
+            <span id="l1BytesDetail">37.56 KiB resident (Q4_0 is 23.38 KiB = 48.7%)</span>
+            <span>49,152 B</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parsed Metadata & Tensors -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-slate-900/70 border border-slate-800 rounded-2xl p-5">
+          <h3 class="text-sm font-semibold text-white mb-3">GGUF Header Key-Value Metadata</h3>
+          <div class="overflow-x-auto max-h-80">
+            <table class="w-full text-left text-xs">
+              <thead class="text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-2 pr-3">Key</th>
+                  <th class="py-2">Value</th>
+                </tr>
+              </thead>
+              <tbody id="kvTableBody" class="divide-y divide-slate-800/60 mono text-[11px]"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-slate-900/70 border border-slate-800 rounded-2xl p-5">
+          <h3 class="text-sm font-semibold text-white mb-3">Tensor Block Alignment Table (<span class="mono text-sky-300">QK = 32</span>)</h3>
+          <div class="overflow-x-auto max-h-80">
+            <table class="w-full text-left text-xs">
+              <thead class="text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-2 pr-3">Tensor Name</th>
+                  <th class="py-2 pr-3">Shape</th>
+                  <th class="py-2 pr-3">Type</th>
+                  <th class="py-2">Offset (B)</th>
+                </tr>
+              </thead>
+              <tbody id="tensorTableBody" class="divide-y divide-slate-800/60 mono text-[11px]"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Static Space Deploy Guide -->
+    <section id="tab-deploy" class="tab-panel hidden mt-6">
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+        <h2 class="text-base font-semibold text-white">Zero-Cost Hugging Face Static Space Setup ($0.00 / month)</h2>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Static HTML Spaces run directly from CDN storage with zero container spin-up, zero sleep timeouts, and zero GPU or CPU billing. Place these files at the root of a new Static Space repository (or host <span class="mono text-sky-300">index.html</span> alone — it automatically falls back to <span class="mono text-sky-300">SeoPyeong/underPlumber-toki-pona-30k</span> on Hugging Face Hub):
+        </p>
+        <pre class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs mono text-slate-200 overflow-x-auto">README.md                                    # Must start with sdk: static YAML frontmatter
+index.html                                   # This self-contained browser console file
+underPlumber-toki-pona-30k-4l-q8_0.gguf      # v1.2 primary cartridge (38,464 Bytes / 37.56 KiB)
+underPlumber-toki-pona-30k-4l-q4_0.gguf      # v1.2 compact cartridge (23,936 Bytes / 23.38 KiB)</pre>
+
+        <div class="flex items-center justify-between pt-2">
+          <span class="text-xs font-medium text-slate-400">Space <span class="mono text-slate-200">README.md</span> Frontmatter (Line 1 must start with <span class="mono">---</span>):</span>
+          <button id="btnCopyYaml" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 transition">
+            Copy YAML
+          </button>
+        </div>
+        <pre id="yamlSnippet" class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs mono text-sky-200 overflow-x-auto">---
+title: underPlumber 37.6KiB L1-Cache Micro-LLM
+emoji: 🔧
+colorFrom: blue
+colorTo: indigo
+sdk: static
+app_file: index.html
+pinned: true
+license: apache-2.0
+short_description: Run a 29,344-param (37.6 KiB GGUF) Llama model in your browser
+---</pre>
+      </div>
+    </section>
+
+    <!-- In-Page V=140 Lexicon Modal -->
+    <div id="vocabModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Official V=140 Toki Pona Word-Level Lexicon</h3>
+            <p class="text-[11px] text-slate-400">129 lowercase Toki Pona words + 11 punctuation &amp; control tokens (click any word to append to prompt)</p>
+          </div>
+          <button id="btnCloseVocab" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">
+            Close
+          </button>
+        </div>
+        <div id="vocabGrid" class="flex flex-wrap gap-1.5 max-h-72 overflow-y-auto py-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const HF_REPO_RESOLVE = "https://huggingface.co/SeoPyeong/underPlumber-toki-pona-30k/resolve/main/";
+      const GH_RAW_GGUF = "https://raw.githubusercontent.com/SeoPyeong/underplumber-project/main/toki-pona-30k/gguf/";
+      const DEFAULT_CARTRIDGE = "underPlumber-toki-pona-30k-4l-q8_0.gguf";
+      const EMBEDDED_4L_Q8_B64 = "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AAAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvwAAgL8AAIC/AACAvxkAAAAAAAAAdG9rZW5pemVyLmdnbWwudG9rZW5fdHlwZQkAAAAFAAAAjAAAAAAAAAADAAAAAwAAAAMAAAACAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAB8AAAAAAAAAdG9rZW5pemVyLmdnbWwucGFkZGluZ190b2tlbl9pZAQAAAAAAAAAGwAAAAAAAAB0b2tlbml6ZXIuZ2dtbC5ib3NfdG9rZW5faWQEAAAAAQAAABsAAAAAAAAAdG9rZW5pemVyLmdnbWwuZW9zX3Rva2VuX2lkBAAAAAIAAAAbAAAAAAAAAHRva2VuaXplci5nZ21sLmVvdF90b2tlbl9pZAQAAAACAAAAHwAAAAAAAAB0b2tlbml6ZXIuZ2dtbC51bmtub3duX3Rva2VuX2lkBAAAAAMAAAAcAAAAAAAAAHRva2VuaXplci5nZ21sLmFkZF9ib3NfdG9rZW4HAAAAARwAAAAAAAAAdG9rZW5pemVyLmdnbWwuYWRkX2Vvc190b2tlbgcAAAAAHwAAAAAAAAB0b2tlbml6ZXIuZ2dtbC5hZGRfc3BhY2VfcHJlZml4BwAAAAERAAAAAAAAAHRva2VuX2VtYmQud2VpZ2h0AgAAACAAAAAAAAAAjAAAAAAAAAAIAAAAAAAAAAAAAAASAAAAAAAAAG91dHB1dF9ub3JtLndlaWdodAEAAAAgAAAAAAAAAAAAAACgEgAAAAAAABYAAAAAAAAAYmxrLjAuYXR0bl9ub3JtLndlaWdodAEAAAAgAAAAAAAAAAAAAAAgEwAAAAAAABMAAAAAAAAAYmxrLjAuYXR0bl9xLndlaWdodAIAAAAgAAAAAAAAACAAAAAAAAAACAAAAKATAAAAAAAAEwAAAAAAAABibGsuMC5hdHRuX2sud2VpZ2h0AgAAACAAAAAAAAAAEAAAAAAAAAAIAAAA4BcAAAAAAAATAAAAAAAAAGJsay4wLmF0dG5fdi53ZWlnaHQCAAAAIAAAAAAAAAAQAAAAAAAAAAgAAAAAGgAAAAAAABgAAAAAAAAAYmxrLjAuYXR0bl9vdXRwdXQud2VpZ2h0AgAAACAAAAAAAAAAIAAAAAAAAAAIAAAAIBwAAAAAAAAVAAAAAAAAAGJsay4wLmZmbl9ub3JtLndlaWdodAEAAAAgAAAAAAAAAAAAAABgIAAAAAAAABUAAAAAAAAAYmxrLjAuZmZuX2dhdGUud2VpZ2h0AgAAACAAAAAAAAAAIAAAAAAAAAAIAAAA4CAAAAAAAAATAAAAAAAAAGJsay4wLmZmbl91cC53ZWlnaHQCAAAAIAAAAAAAAAAgAAAAAAAAAAgAAAAgJQAAAAAAABUAAAAAAAAAYmxrLjAuZmZuX2Rvd24ud2VpZ2h0AgAAACAAAAAAAAAAIAAAAAAAAAAIAAAAYCkAAAAAAAAWAAAAAAAAAGJsay4xLmF0dG5fbm9ybS53ZWlnaHQBAAAAIAAAAAAAAAAAAAAAoC0AAAAAAAATAAAAAAAAAGJsay4xLmF0dG5fcS53ZWlnaHQCAAAAIAAAAAAAAAAgAAAAAAAAAAgAAAAgLgAAAAAAABMAAAAAAAAAYmxrLjEuYXR0bl9rLndlaWdodAIAAAAgAAAAAAAAABAAAAAAAAAACAAAAGAyAAAAAAAAEwAAAAAAAABibGsuMS5hdHRuX3Yud2VpZ2h0AgAAACAAAAAAAAAAEAAAAAAAAAAIAAAAgDQAAAAAAAAYAAAAAAAAAGJsay4xLmF0dG5fb3V0cHV0LndlaWdodAIAAAAgAAAAAAAAACAAAAAAAAAACAAAAKA2AAAAAAAAFQAAAAAAAABibGsuMS5mZm5fbm9ybS53ZWlnaHQBAAAAIAAAAAAAAAAAAAAA4DoAAAAAAAAVAAAAAAAAAGJsay4xLmZmbl9nYXRlLndlaWdodAIAAAAgAAAAAAAAACAAAAAAAAAACAAAAGA7AAAAAAAAEwAAAAAAAABibGsuMS5mZm5fdXAud2VpZ2h0AgAAACAAAAAAAAAAIAAAAAAAAAAIAAAAoD8AAAAAAAAVAAAAAAAAAGJsay4xLmZmbl9kb3duLndlaWdodAIAAAAgAAAAAAAAACAAAAAAAAAACAAAAOBDAAAAAAAAFgAAAAAAAABibGsuMi5hdHRuX25vcm0ud2VpZ2h0AQAAACAAAAAAAAAAAAAAACBIAAAAAAAAEwAAAAAAAABibGsuMi5hdHRuX3Eud2VpZ2h0AgAAACAAAAAAAAAAIAAAAAAAAAAIAAAAoEgAAAAAAAATAAAAAAAAAGJsay4yLmF0dG5fay53ZWlnaHQCAAAAIAAAAAAAAAAQAAAAAAAAAAgAAADgTAAAAAAAABMAAAAAAAAAYmxrLjIuYXR0bl92LndlaWdodAIAAAAgAAAAAAAAABAAAAAAAAAACAAAAABPAAAAAAAAGAAAAAAAAABibGsuMi5hdHRuX291dHB1dC53ZWlnaHQCAAAAIAAAAAAAAAAgAAAAAAAAAAgAAAAgUQAAAAAAABUAAAAAAAAAYmxrLjIuZmZuX25vcm0ud2VpZ2h0AQAAACAAAAAAAAAAAAAAAGBVAAAAAAAAFQAAAAAAAABibGsuMi5mZm5fZ2F0ZS53ZWlnaHQCAAAAIAAAAAAAAAAgAAAAAAAAAAgAAADgVQAAAAAAABMAAAAAAAAAYmxrLjIuZmZuX3VwLndlaWdodAIAAAAgAAAAAAAAACAAAAAAAAAACAAAACBaAAAAAAAAFQAAAAAAAABibGsuMi5mZm5fZG93bi53ZWlnaHQCAAAAIAAAAAAAAAAgAAAAAAAAAAgAAABgXgAAAAAAABYAAAAAAAAAYmxrLjMuYXR0bl9ub3JtLndlaWdodAEAAAAgAAAAAAAAAAAAAACgYgAAAAAAABMAAAAAAAAAYmxrLjMuYXR0bl9xLndlaWdodAIAAAAgAAAAAAAAACAAAAAAAAAACAAAACBjAAAAAAAAEwAAAAAAAABibGsuMy5hdHRuX2sud2VpZ2h0AgAAACAAAAAAAAAAEAAAAAAAAAAIAAAAYGcAAAAAAAATAAAAAAAAAGJsay4zLmF0dG5fdi53ZWlnaHQCAAAAIAAAAAAAAAAQAAAAAAAAAAgAAACAaQAAAAAAABgAAAAAAAAAYmxrLjMuYXR0bl9vdXRwdXQud2VpZ2h0AgAAACAAAAAAAAAAIAAAAAAAAAAIAAAAoGsAAAAAAAAVAAAAAAAAAGJsay4zLmZmbl9ub3JtLndlaWdodAEAAAAgAAAAAAAAAAAAAADgbwAAAAAAABUAAAAAAAAAYmxrLjMuZmZuX2dhdGUud2VpZ2h0AgAAACAAAAAAAAAAIAAAAAAAAAAIAAAAYHAAAAAAAAATAAAAAAAAAGJsay4zLmZmbl91cC53ZWlnaHQCAAAAIAAAAAAAAAAgAAAAAAAAAAgAAACgdAAAAAAAABUAAAAAAAAAYmxrLjMuZmZuX2Rvd24ud2VpZ2h0AgAAACAAAAAAAAAAIAAAAAAAAAAIAAAA4HgAAAAAAAAAAAAAAAAAAAAAzh4eD23t5xUK6l0b80w+yABYgWKJSAQctVDM4yTICfI+OaEcDB9xLOVKIxB/+PVeTOF7Js11xQXo9BxJJqc2wDa7HiCXI+weQvl5J9vN6cQU4x0V7n8gT6r9DwBnnPzGIrQljtxOzh4eD23t5xUK6l0b80w+yABYgWKJSAQctVDM4yTICfI+Oc4eHg9t7ecVCupdG/NMPsgAWIFiiUgEHLVQzOMkyAnyPjn0IUMV8LQS9fwUgeHf+OwpFq35H+kvQw/cDDXh+B5o8v5I2iD33e6O4e5C/qQF3E/gzUzXJOf7XTA560N5nZLSCS5/6r8fMApo9eoOC+pbFeNCFuoFRZVHgT8FHMtD2PYfzQTgOBG3HxvC5sjxgcY24CIVcT81Nf72c5dOJ5x21gStvA02Ier20B8wC2n16g8L61wU5EMX6QdFlUmBPgUczETZ9SDNBeA4EdAfMAtp9eoPC+tcFORDF+kHRZVJgT4FHMxE2fUgzQXgOBE8IsqoIIEbAeQR+hs3JpRDLMcDUUIaMSzOOyHc5c8mOwbSEiEp1pGB9vxV+rAYq2LqWRkj5ykf/d0P80FN+/bwVRkCFLkgC8MzyEbFOGuf4eN9gcU0EdMMfU8gN8seL6zbw2jvFtEeI8LuIbZM5yEwzja6+abKW9PvKwkOKkHJUUsDgRY7NhvzqSA9vwVROmrWoeZ/CQQuHfSzGYolLZHlultKzhjk7Q1W9F0iH9UrFTrEJc9N8y36ASfDSn8eB/jr+PL6Fs68J9n5ASL6IPvcHYH14QvQBjfvds4uaA4qFTMqA2TgRlnii9IxJcYhjR72T/OQgTBFIb0VE10w8QUYPm3ICEt20RZ6+aVuavMXi08f4TblAgoMyZv4MOjANhkMxrwi5+b7lteB/gwlBL6M4g3CIE3es7DZulIMB30qK8IHozsm2weZ1Tban1mBNfgIxBgcECB02/kFMbo62kT6LvQxLsVRf/kSaR0VBhBLzxYm9vTdIgggDU/oOyEBDi13QDbaExmBOzHNyPm5geMUVRfzxxUGHg+pICAn/DjiFH/sKlUpGCL00AYp1AMOA/QPEADEyh7gAkfjxCEInOFODOdM9z4tSPDB8RgDMPTW7UPsgbFW0OE++gByKrEgZX/pZwf4I0LucQgaAtubj/IH7djmR+77PrjlzdUwC/fEIRzU51xRGFn7HX9W7tT28jv6BP3gKiHI4UwHwTgh+j0lKiFK9R9/3+lm3asrKBlrBuWwA5gEChCK6nPLmeEYnQ5gs+YeXhiBPdQ2WAotYyFGIscNJR4QyxuZ8+5ISQjx6C8EB98uH38+hVnQB2ETGWssPyHh0EsuGfO//By1SDEWrPPm+c7+uSA+yc1jxS5J7UkfWMbrwzYlQMDBF+OBmaPeGTkG3Q/jHBIhECqBEQ4sQfkmPz39AgL36i777hHD3sP60xwUEkP7O8LqIBD1qgv0/n8mSs0h3M707jPoFObO1tHFk6TM/Rye7N0QNCICIQMx7ScJIr8o4CgeNAYHbhrr2P1Lgej69A2+r+Hj7CQeVxC0MCAfO/p4WzrROL3Lyk0LN3+tAwY+6vmz1+LXB6scIjkH7v0VzvwsT9IF5vbqjhsy8Bn0zoEW4vL3+ujA5DMjWyHceNguIAkb720dAfL/A+7QFeP3W9g+D38cG9wTGTO/ByohUinJ8lXFcMBQNeDoQb28wi7kGw7sWVUkxIGo7tncD9hrIcAQ3O/jYA7df/8z5/37yc0Ez9MdE88nGx460veW6+pS/CE5w/E0GEYJIB0pAhU5CtAsJZDYDwyBANvazkUGziHT9qcjJ8fzNvoOSwUmKQ8XLAvd6OuBJkMM/SLv7sDaFejZMh+DIbj/FU0cA14VI9TdyxRF7Mv1ytUnHNP/5BcWEfCBOQpjQyEXrvtDFx1ztSAIRwNZ7uERT4HzUfDJPDW/0vo80agwCYMhLOveCyDeNfT/4ONDMf0SDyi3BlfqyBpA7+TGf9LOWxfYH0YNEUa0Ki0UfyIw8kHU2QH60v5H+aEAECkE0Qjc+TLulSLMBe/xBT4sCiDWAQbp6sHf7fv9/9PLEwDh8/obgbQBBk0eYsoBx+4Ubek/LnlBNAeOJn/mMTHwDBo6Su4NWCLgW96pIMf35RkBDDkFO+bsAzfbt+WrheJA3oH6tTEo8QXdAdbgHh8NARx/mxk0MzwCB+BH8r0B3b3kKtGUEhIeKLASqefdK6kgH9whf+8Z9EEI9TopbVmmGPOi/y4zsdjeIvUb7pPolwIiIQsxBzK/KgLLLyr6+OPSz4bz7Og16gQFCAaBIzeNUuToBCJEBtYjy+ztWDH//OsO4sUAO9YILyECL/jwuw+WgfcEJuog9DC6Wvk9WLU54jEgO8qX9TKw2hl/6Cxg+dmnBe/lK9LKICMcIxx/KQ8KDPHbJ/TkiVL10WfkENTN/8SwBCbss77GSyG+IekgVfXjTW7D50/V3yXXyoERM/JJqPvvquUuNh3k3xAgGEElSCHALyQWOeoRzKzuJy7kQfIJ14H+BciRBA4HE6tbIesbwkSg6l3sGtIq3AL27CUCLvo//ObxM/0A1jGB1pPQeyG+gdogNf/eBSf1DNtGGLu1mzkWJMNUDRAh1+AaxbbxsRIhtfgKsFfo3N5EfzAd3gEcxg/tD9gUAJ7s/egtJ0sY9p99HuhMNX/c3+wKRAp1KpLr0gUrHvwgAZ2SERf/2c2nL7naUyEpItsixRnxHjvod7eY+iUj1CYsEyvSzge8+CMIng6B3uQhrDDNJgf8IeFa1AcJ2+bQ5voWCn/aJwEhTNj2Mt4DAtDOIkQS1gRS4AwB/kHuFhP53b8g6Sd/2fBsJ+YBLR7uCiodSSA5S+15489/7vwpT9S9luAnEk79FDT75vVE8sgX5DMQtGEgEL/JJbWHU+URz+3kZMmwGQWgKNtsHTV/4I63LNCHIrwAIBEcynTF3Cr6V+sU9ADB5vYE8f4p/unLBB0k/dK+04EScSDqzuJJwYHVTBcd1wkSPfjkMuEm+14p0dIjKWGGr/bzW2cf87fG1R266Ft/GLXJff+3G20g+wEEsr2zOGFYu7sCKfcYIAwayEqBCDwwYl4nwBjO+wQYIu4sKLbAnhhc+iLRBPbmnSINEhsH+frqJykfOOwr880JYA/1+P/b7Eggf/fc8/QQ+QYjFPz7CVXPzSAJ5vmB8B3pWDkvBvnwxvIiJuzc6sQJQwTMIQ0oIisK4+QKWvAv7x4Z3Tp/Gwca5LbRIyFow+4FODIHGiHV+PjnyxA58R8u6slMB7vkM7sc2GTLNFmZLuYN74EyFZMdFQrFZxAKQCx/eOXeOKHR7mbvQkJGLSEzrFAjKTq0G9w8HvAzJH+t9gVr2TzVAxm7BCYwGegEQu6lETdO1OIFFtHNAh06HKwWk11hTzd1SxJepgwXf/jgEaOlkx4LdPX6EsR5leYe2RZOUYE+NEhHTfMFQZS3FT7o4AgN2hIGHCEb8x7IO+IgIOm7KRZiE+pkYFTp/yepsSMSsNT9Y+YZtn9PPu27+JQsRyPQB/AKA07gYQR/9skuEf5HIdLc8TAjAAkOK/0RFxwcyQIhrZxDvtW9Sx8gTwLkNfXcHlfgEwl1E/rrLFBPfxXEC+qLHUeuADg5swuseRAf+D8b4Shv3EJ/CMjMFFfREweqpM81uRwueRUauEdyMX06bUAdqPL4IA7P2QsgrdNKNIFR5CsBx3EgO+0ETfEiVP/bP20Ps4HyCB8AySNS2NnOONg3F/1IM6hDId7krw7/EgvrBQomIgzN14EWJcbqqvCiLQ3N7y7t1yyVXx8xNvl9zQZyUv8HAhIY3OE6WCHx7DzFkYkHKMKzgfvo8cYeyQtTPi6dTDlrH/EWFyqn0b+d1pL/wKiBaxbXwLkun1wwJBeB9fIgA/IG/u4d0t3CT/wQAPcJCNq32wf+6AGx5PcFcSAlt75qFCsHJTTwCfzkmDIYSCLC9NeRgfT2DtUDrCP90SQez07+fRulfxP9DQJBtKXNJjYJqMblj4n6IPfu69IH08qbHecQrn/rMBo6MuIfAR/D5BdYRZv166icPBYO1uwaDD6UEiHz89ELYi9F8UsNKyMv8J01c8y3gSPw2yHOvuwjE74P1oUiHQn7HEnA39Ay5Qm83gkGTR3+KBsZgb/iOhT1+M8FFx15IDYc/HTyFn8TCF0RFg6+xPMP1ggV7Pr9DADRrif99izZDh9YWJhFzBhVBR5/JQQmwsjfM8MWIMfa8Um7t6Xl/sM1rdogJvPqCcjYeNo7W8ncMfYIHi6BCrURtPERgq2zHADRHwwcHgod/X+8GkzvF0sAyxbX377x7NtmxazQ4k00EM/gN6L78iDUf+sS4mAk8DpIDbLKM/AQ5BQIAtyC6eS8LrYEr87HK6MhJ1bsQOzOTtr5TxLuNSj5AgCBFyYD3SI8k5/F4+/kFBoSIfy5KE1/JiTLROK76kcEBzxah/MCSejrM+DcpnXZFw4coyHWzPt/ayHxH1YF5fbT5N37qOEbGilO7h9aGLo8CvHtJNogIb7zfy4UThYuVQ8C5b8DAPGVH0w0HeogPbaNQA76Sg/2HhUSIV7pBScJfyI0yvLI0x86/Og5EqLbFFZPv/fKCfgpoSAvFft/pNvrPNJzvUQMIPTTZ9np7wBBo+gCyPKj68m+dOogDE2pf8UaODMW69e2+h0u0QgbAuomHbo1rCi9oa4F7TGdIvXw7PkN4xoTJG33vTFVI9wi1REugQrW46Pk/Bga9xbpex1BIeFypExcbHYHZQVHxtUWTCDiPMP15OkFI7LyOe9/w2Mh9q/QGU8ixOMdAO0AfyLJtKcdJTSyDfUo7QDrKNGymZ9jIfULHX/J2ScMOjTg+RbbzPDh7vj1+N7k2CEHtePM+KUOuyG11TktK/nWItpEEhIwPLKB8fLPw9EXqf1l1C6ziRfR2HcfzTsSR9Ce+DQoGPm67MDefxgXFx8iwbEdWy/FFt6wy70AIPsVDFLgG+0w/U4d4Bbj5zj18+IUCdj05n9cqMCbAsYQwiAD2IHiWDreFGJk5Mbp1RAkyRslIdwMvdAxCvdwZLwJvrMhAe7L4znjk3JL7juw3Q4wfxzp9vUB4c/9JTCnCPncHCQCIQtK/3/e7fsZFzAM++DPBzA4A/EKEuGXDzMe6N7M+Mr9oSA/SYMOAh0B+m3d9oEj4htbIvrVF1jK3wG36rLrtgyVu1kgEFy/Efh/6NVSBBmuFO3JjoM97cML7BlI/Uum37XK5/RxIDy2BxQ+/lqmKlWUkkPQzPoZASasFfTTwbGBuBEBBgeIUyEJ9NL5GRH4+GjoHsIm0YHRPzLfD97f/BZZHxfbiNfK8k0izv6+HDfhyrNBPfTiA//3gdHIABIa+NgUBqNB9gQfE8caIR+D3HZ/GdMPVFH3wiPtzviWmQLpPwz293f4FeLmA7kolx8FT4xykfQPEAgXFOXXx+bQ7CkQu+RvljgpE/uDgY2N/50ixezUDDpJt/nsM/K5UjkcBPo4ADraNgEz8w8KBeYL6oE0Int/5fRH+P0G/if/MgX1xOwIKiUGBR8x9yz64RTDCwcYgSBs/CsUZbY2wDjyPfcdDp9/XA8rTQTQ8QtW3vwa1QrFBr8jHhYGz//k/+z6JNkMKNDtESvFO0gL4A0l6d4Pf+61/M9xIOgdKkkr4xZRONcJCt8tnPGg3RDURIEMreUitAuFxKF0gyFu/idTK98HPNkuLg0+Jc81KjwjrfL85MP3Ube7gZetQXkgfwfgWxE3Dwn2Mgo+HQHMVTW6E7FgnAPtpbrTOprwGgD8IQE84i8ctiIfJNm53ukQBPkiOe/JLx/x083+ERCBF79EHB4JICtQ8i5/VHpkSBQJqdzbZEDCxr/myvnmA+Lj9xQ7ySAgUfYnbAm7fwM0GEbkyrTTASk+CwlU/enhRe7DQ/1hNe17HR0mxlL9U38kV0BzER+syAZO8t0A89XFRP0Em/4g3FKYLh/kUa0f6Dj/OiBNGCf42+Ykf/+u/CffvUUhLPkbNzItz7cfGCfVERE9fxQhV0Ab5c7m8E4E3tTNuJf67/zDOh0darFjIZca1N0l6Oncf+QZR+/T6swt1rEc7zrJ3UC/LD8XM+fLOiExLABnLct/7xdNdvTCyMzC1S/pBScy+txnu7IvEWBH0PIg+i7dA0k8KiRz+zoPIEWvNSzowRklsdKBSPAJzbdg2e9lHtlxzSLN5PlZLH8Z+QtXxfTXtuDm0cbduUD9JybWeGzmQSBMUcd2Cx5m7/5pGD3/9ruz8aD1EeH5FgfalNfn5Sx/6OYi/N70KB8Ff8Am+yEjW/TF813d2xMb9BPwx9fmHerfGtIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8CGQNAH/+px/QMS62tox+dD8Lxx4G+3TZl0ubWmUL/Ii1z8Bcb5/mB0gC5ikLqQLgY/Q+WPCr8/fZJ9gJEH9gEhBnnFnMVtO028hCwwSFcNgxu+bogVOz5oToEtH/dJZ6+wTRH6co6Ge5CfxvQ7L8pNtNjqR2+F7UJ4tMgKisOt8CE/AYVvSHzzhr5OggYHvwVHiPg/oH1B+bhGPEQBRMfkwH/9+kT5cD2DOoUAkAN6qrOrgMpqw565cQvu7Co1QoHeXX7GN3PwSBtgWD6GO7egfXI5C/mI+/xItT43yb+7VHaBeYm/5sc7MrgJwvg5hrHMhkDE+QYFUQDEoHvCe7RHQMbISsSsgrh5PYl39IC6aUa6+4p9cj28tvR2fbz9bIcPR3+zQGpClj//xcPCXoMf/GtFiLTpwTZixN5GvAE1vvNPdH7Ue4sGyoY3wXhN8akKH/3/BkxS38YCgXTBqKs4LxUtjX30cLm7tAx+NQDCT4VI8kdG+4WpISTgRXt6dfL1vEFrDm05l09Mg1I8CfaljMP9Rb4EeraGPsigSAz/A9Erwjy7KtUlroltjhhf+/EAtsVqgYoHtYzDBq+Gjzq/gLy98aB2NLo2hL4wf8EyNI2OiPcH1XaDgYXBYEYx0QAAsa0EasFwcAoDcQ5UsHKApGoQH/30GZy5Q/rAyX+FtovgdYOoyTrs9qnA4wX0+sPzik/Nx1QENobzhtw+P5pJhdBKpF8Ya8uI9n6gXhmug9NHTGpxI3x1BdEZB5SQ83b3hoZ4ibnC89/PI0C/+X51E/iDfXJGxD/7PYfAxxXPPfi/UsUGi1Oek3JEcvuFr8R92HKLjn6ANbZnThK7QhifwEpLSML8hjcL9mBJu7WUDk1+fvOJtuzBf0TK1uE+Rre754I5AK5BzQWnCBkvtY6kP1/0R8an8d7u9EbAFwtJDNL4beUoYxEwsccGt72gfBX0klW2EW66wICAN/gwN8yCvGj7jq75Q4guRT7IBweDqgBUcsNf9kE59D999zVKu/zJjr/0P78IPciIeH9D4UWZcMjG9Mhrfnbv+GHOH+Y1UlyE+YtJwtFwBoJQ0XZoh+dGi9QCv4HFbrZUA8O007k+YFA9Z/IIkUd2u0t2znWNvQ2LBqoqeqUN8UQ1B0+E0Oi3v0DWi1kMH8F4DolL9XoBSIqp1Uaa1x/IMZCl8DdpBH1VP1G/coNodTRITndPDL8FS0l43fKGMfTxOdUnSFcB3/ME+wk/e9T+SwNBBWiWPe2vCbl3rnhQRgKB0JFnOIjuQRpghVwQc2aLSmUMeO7TTfPgXR4/jyPG2sZ97eB1RTcKiDYABnNEQLjrUwTy/dR5bnqGiz4Hs3lDu2ZGMcdgeVA6m7U4E7yvS4ooqk329siW+Xr+ee2NBbRzjrXiRgZYxUmzDbq8/rygQRB6Udd8d3kCo0eCzBDKbnLO/H9VVMV0w3jJPOBlib2XtGuXfZ82/RimyAqoA+DE/wSQdYObu/yGCkJRA27+vX7/JAeGv/bUE7gs9XfjGsDpSvRyiIAf/L0iRgdtrmX0SsdCFnZA/SZKOgdER5S8PDd5l39H6njtn/XAPIY/s4Uye/s+RR73zAny98CLfnnSvzPChMCERXi1IFiB8OzGfBRLD0HLOf7+Pv6IWQbUA3EPoH25RE6+xTSS99krzQ9WxknpcuBy/Uf/DH5/92tHiw0/E1TDuXg6Dz7Fr8XwmqX23MZ9M3G7dEJJbhXYsEHzevmMSvFau7GFBwE1zzk7YFix9QQGCALVDUeyxcREBoCRT2qfw/yT6/i1URNOO+wVvkwqzYTYxkE0vNV1gYdHRvi6w9/28lF/7kzyQp9KxoHWWwM59cy5gIZCOr/JssP9oHsKP4bHQb52OH3LREGKR/n4AEs+Cj0AdoiGeXCClyj6Q/Fz+MO973N7jo5k2z3+H8YIM58AzWycdXI7hr87NHJWOX+fyUKHJ7WWs3SKRPOJCq7qzMfqJ4X9voiD/4aBvC3/U7qvX/37RjA4Qrb8QD/5gvq29MNJRsJCdrtFwPyGCkg2PjxCBLCpCLaW0wjTYHB/bBCDtoevO+a/ORq2f5G7BkDGxUMGDKyFxUjCdNKTyXbwj7vHQyq48UiD2W+IoEdKgoZGNx5x8w34fpGs0I2AfjxfxNyTRUVJy0NJggN1jbIHuDQE/WtR6Wn5teb2p8cIZOXAeg4ETjKkX8s3vU05+kPR97UUxUJ9PCh+g8URquVFxHZKujO8VXSIhP11eYdvP78f8D4PNQV4xUA1GwD9Ne0UfFA8h8uIdDg5ubYJyaBC+LO0xQeBvcUFubEBw3TgQvz+Av/9BvOEcEkZwIPDJfewf5At9X/pkT/gxU4Jzg131/y9eGXJ6kbH+3l8umy1ST2D4HHCkLPVPwiWzoVSHi43vSox/L61Rf7GtZkGSZ/wjYA1ibbo83m4038yNpFFj0ILfbaN5zHh7Yhzf0dy7Ic3+EGHvoH+vsl5Ad/7OgVrRYC+S7x/RzAvCEGG/t/AACQ7+ab9kACI/f01tfy9tQXDSAUD7V2D+Lc2Oz0IfjrZ0nzsAP1wWXnrMWK4/opwylPgd5TFVAL05ag3TgzdinNKtmhGfp/6QMIP8cQe9vjthnNaqgriRQe0OqS0iHogQ4w0SzmjraV42wz/wSaG93dGvW095j25hoV995hLGt/RzPTON8w2vSJM+ebQRQe6AF+GawiDFAm5cDuFssANu0C+NLa7wX9/b7o/hAPBPb8IvN/IsbG6sM/MBsEBBbxGdwJ0vnl3NAe8lNM5CQB2t6BJOHSTsz/81PfKPP2DkMVTxfyFRYcIC8kbfXTSip/9w496O842ZBCTs0xDobADxpdFhIPEgMd5uISjtA5sBMj657z/9IYJy/mFR8KA0x/7/k8Bhffiw/evQuEXQI/Dv3YpSebgSf+Kt+KFsshKv7ULiFfqOwV5BIR31XrB9ZQ4+gB2S295OvmTsfMKcP5MYHwBQAmvsLOFlyiLE4PCUT+f8L/DQr6Qgz5+vbQb1cQtfQDAuy96OLj9haVONhCvUpIzO07MCLRGAkD1A8mgfigTkbs/N9f2g1DFKEU4RE6983GpiuS7Dom+sgs5/R/EWUwFW6RGssu6PnuHNyNFi26/OkW7M3gC9MALNNZgejgDPMBQB40KeokIk/c9/n3kxXu/b/q0THmyQ7MASIRzq0S9VqB7bCKGigRNVAzGsj4IVMVxf0aLP7sytrYxBAD7i6BU9LuLOvCEUEQLSMsrDLy+NkgFJlqf9s80kzIxmNjYLxpbwQiZBsGD1kRQ2fm+gLXFyQTFBb2IArh4bbjAKH862azD+ELCegZb+EOfwMAPCFGxo0jJJUW9zIBlFzCBeLPFOMEFVf5Hi8FR3GQUxpkM8LZfyrq8ixbFV/DQfhe3fw3Fhf4B2MEV+Qa4YEB0tcECOwrES8tG7En5hLU3EmB0lXBDC0Dy80+3OAXkZW8u0L4DDf4AspsJTSt+uoU8MGvgeawzgDsA+ER1Bq8kvr0LfTrnTDoNTjx8irQLtCtFvsVC9xnS0PJORIJDPzOQy4U3Tq3DuuBDMqy4LXiRvD7cxXNYzZPCkV/AeocGwcPTTMKneIB21jvF00EJtvWCP8FPWMV2iKm9+MEqPSXf/H4nP/RGNvyUvbrzHJPOHXRMQXsFCI6FUO4wNbp5BT6O6Jf5QIxqPAVgfxY+xKv0AIWuwT8BtTVSRT9chI8P2V25LklT0U19ypk9q0CLj9SHn+63+0zHgD3RlEY/Lrf4eYbgd4I5xgPstXz+9MLDGMd/tfXAio5ANstZtGfFyyjAKYP4OAFGOkv8v7OAtoWqH/q0BC9rf7n88QXIAPU+hQtCFoxK/nozTHkuzUv3zolRYGzhuwuwO/dNfBB9wSXSb0W4H8doEb8U+TtSMsbWPkAGT7WyxbjBUd+FuT+bi8Nt2PyFH/HsMoP1WbYSsNd2MPA7kIj2TUFX0yDshnikrD3IdOtpRa74xTuqq6jMdnum+m05NOZ9iUb9a6BEtAXV/ZAEsEKDoEU0QWb/5wd/M8BCigMACH+1woeMrbH4BB/CiIRsjUD3xpHF0PXJedmAEHcQMwI8xcZDQ0SgSnKR0z61xA82QP0CpkNMhX+mguBwrSa0gsL3/mz1SkBkHzYBC3AwP5z2A7tBCn45RgYNbX3uSnNpes2ya8lutvG3KkOgfLLn+AEAzc37zAG4+QuFwznOIF17zf2TfTBPbgK+LwuODMtzhzG5w7N20HkBQ/pzBUkURgLM9ZADOTB3hn0HMUD+D0Y5YE5VgcO/AI6Mpq1ThgYHYFE5QrIxgU14OW68MsW1Ovp++gw8sCzEvDu0BIj+50AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAP5sZABF/tCFyA0jt4STV9/r31KtkzQoAr8dWE+kbpjDQ/E2lGv72MQ7t7d7iMfKxIUzQKSuBS6EF6hvvJdoUJ/Gs83cxoRhE+AYEl8vmsui2uwbWHlO0UdoI3WgQddkZZc0ofwcQUd4aERMrFCjP5YEUDAQo/BD61ezb7vISPNXzNhD9/xMI4SaZHNUsNU/4A9qBwyf/ASIRFv7fzuz9rvwf+DIkKPwPtvZRChnnHc7yCRng4e/85pClD74HTC3/9+/wzO44GOYhxezLgaEY+6uFOtyKnIHL1//4xNRsSDGQPcf9t23E0KgB66FL4uLWGkjoWvroLRqBZhU6Iarf617f2Mw8uu+NEw8yXM35YswPZRrYu0vv1fYn6RsJAPRD2A14ybmqKPHfOSy+5DIfgQAAHI8Xju8ujQl//3Tn5CzFxy7BxAVWKDbg5DP4y5i8/RX0H8rYFzqiBGM+FhF81l7XDewGtCwugS4CCbIXyENnPhj93NTVKBhbAKcyU6X3zGULMcAQwM8jGeLGAUOBXuSmY2X4xkQkRpEYZrLCAwDjFOnuEgkwryuuvyA8HTCmP/+QG071f7GPy+txGHLtgd/Q7z4y8V9Z8QSx1QwrNAxC2R/p+xM9OeCNTNQtRxdlYCxUSKjD2p1iLT77xWPkf9FbFPZlspAK3pY/tFUYz9wZfyEG9urDGI/nvdsYFu3YHvavrkOn6QKsIVUVC0JO8GCZGOI3KzIURdkMK16L3DLHve3x7b2yCC/Gf30JOwkDL2iKzBnrBTRRLC766xSwY+kjLiBUtTkp5QiBALQg+eoE5BrnXFsZ8j3wN0fl6AV/ohMFKIPhEgWkxQgfCiPq54w8VBA8jx7qGBvgqi4O+c1/3hsC9QAM/Nvv9VgMEgpFtRhHATMHJfMxUxnVWvv24vIYMIHdGb8XHBvTCww6+x//NvAZ1jnnFtA+KrsZEDdR6UME+bMeLeXYICpg9V7l/u+BDdLjHsK78O1eIOj8GdK7+LPSL8HyDxcP4wP+0PB/vBvvJMgqRDzb2xj+AR465hrAHU05LRiB4CjyBdDtPv7zHOE7Bt3n8vdZ6vrWBPAuF+4a5M3pFS0jrxo280YRfwYh1CHAHtodBavWGvoGCclf778YGFOa11v6CBIt7UDF6B3o0fXXon/sDJKlFPDj5FfexvncixlMybUk/OS79fyB73CaFwnTJsQi6jxF6PWaFalV+hu9SuwZIdcBf0/ywAnL5PMz8T4W79XfZ/wp7wLx0QsWPQQnL0axGPjl/beB+TIj9ri2vrXWGqPozMc6L/fw8dle/8uJJ/XooRhP8ns29XpUZ+nHsHusRRP+v0bLFtbvyesvAwm3Vf8Af5MZnBM6wa6IM/0Tx/zAE+ns1CPbjfYyKKonCAyBUBBUDRQCGShmT9Ek7AkkDDPPUcW4hH/7NPeLIBLh+uceO82f50vY/hZkChw4LELrURpRGCIdErGBHVvFIj7xBlvi+TSWPfPU96kc4cIbyg8FCA7s+QcxgRsA4uAtAh0qKr0UD93pwQIs9N5/F4EWg/HW3d7j0ePLwfEEamhvjCeHVRNE/s4oywDA3ym5oxkyzWX59um2A/nFvw8l7PoAx/XzKxlLJvas+X9hcvwQ6tIY+tl/ZCGrsISnQwWjUPH9+Ozo/tvm6CbeDRAo+QTQHjuBGEvaRRQo2RJ7AhbpWEgY8C1bAUbl+8gE68mcCzF/8k7+Uxl/AeZP59LMvJfL87b0GRu6PsQmDh2/AqQXrw0YNB/TRt4a+DIQjNv3FzEh+/s9HP75RgeBTy8l7/XYOgO6BTPvCwF/Gx4mfx8F/uTGK+gGGz3Nux3RL8oi6/wf6tAOWQk66QIi+BfI1mzcIn8UxMvnag38KfKZshcnMswcYPkjnePfLwYBwuoYHBbdzgVf3oEs+OrfECzF3gY5N7jMDuIDFrzIl0wEKR65GKZm2xNjlBHZgdIyKrYmBvdBx30S1RIXNAsksBToz57DLBr89xIS8QW5LcTkFOArAkw2EAco/s/S6BvBqN8EnwvhgYMZ0f76ShDe1C32EeDwMBEG4+niIp4pOLcV8/e5pAmB89CjGSbe7A8QTlfyFPY5Cf4wPFrQ9Bor/RXKq8rYI8U2fzfecxkDuogWgepp2em74sI90os97AIJ3cPTTMP1K0b8B931QZkYOQD4YdsZJOk/U9jROfP08vnQ6+Dv04HXZTsN2DnEJqORGPUUZxgBICgIA7zhNhOIOxn4IIEZyHPyEbTeBgUS/gzsIhnsY38J2Q88+Si+bh801djyoBjQDeglFBzfB87OTwTk/rkY9fvqPPrn8PxCNbnf8j8OMdgnv7cFCILIf1TmJvMS5g9rGS4NgRMIxercLO8eK9uwOBIX4EnWvfwuzO4LyRfUCrfLgxneGhGxEUHQ2QE2jwc+NU74KqBCVe8HJNzrQMYxEn8c/9gXeOOwf0PtG6sKLD8/2ywPR6L61hB6BKTFseNUwUlUmPlNGvo++roaRgbH7ABDvOjxf7rbH8wX/gEivbYJDdnB7BkWGhnAJKfv4aszCPddCACBDwDOxdvCKaQMCisFtdwbLMHi3joZGwMcGGodEt3rA0fuqREdUhonnwDqN7by4X/zwOXKRSypGFy7gTT60bToHargRZ8IGBYooSXSGT/axootp2HRHsYzoRgZ5t0xdjgGR/JiB1X6TKbMCI9Yqz/+CdY0GSU5+ht/DgQY2WU2+H8Yke4nQlFHI+YodyxzYPXzzrJQ4akdRFQQIsPKGHzW/VtPbuxeI8AGGgfY7+jpBvgMw+ceCFvVuhN/4sIzjRpGyecpwzEKNOPcxSwBGCMmuU7kGgvH8/f8C3++Cdku8ZkYARswUfcpurFoEA26GxB/TbSMmwK9wBQ58/YkAfIbYEpdGif/+GzuucXfCT+6Iy0EYwMqBPE5FfuWzn8e1u/rCLvvSRgGgTe//PPMILM8tLg3/nEGQ2IfCanyyfXOEdkYPiPjYtIYRx23f/H1BPEW307OtNfVtAIfKN3tHXJczgvy/xk4NEipGFuBGTIsLunRVUP++ee25FE8azPXuR6oMNja7pbQL7sp5hZhCOQdDbmDlt0LAtIAetrsBV5/CxhKJ2e+stW5Ii7cYK8X8f44gYP5JQrkK/rMvk3zBO4hE+S+AkHND89VORJVsFazGfX81+AY5hLaFh319RYGpP/5/+0W09orgTk6NvMG/y0jSxk2QvSBpccOWtQDRCYfDtsozB+o7rPNI+0P67bj+gn2DvIYRcRuO0TjTONk7DSBDv8CZloTaYLr3uz2kgEHJPpBF0vCGNPg2u1UBghus+3uz/0EJqsLwRL9pIEEFxMyMPiNEN8NcRjzETERVk85Gkiw+ObgBZZ/9vkBFzfvSxLF/nHN0TYrCLkYDm5CZMD0Ugrcuyr1K1C87AkdsfP9LoG1F0jZ0wemSxx7GU6B2iKw+xiQH18S96/+1S4KxCPku/4dzRE/GSbaGS8PsRjC6Jso4srk6Bb+gQrqHTrYKd2498/bzNAx1fvtOCMQywQYxC5Qhfd/GvrlByg08hDcuTTuF+j7r/sBEren+zKgRtJxGASkKbkA5TExWA0Bzhfd0bJ0Ui6S6h0ZbWX1AzTg6EV/DBoJwwMJEoHlAgTzD/bpwxYYN9sgCfzMGhP57SQ11ScC7GkY/Sw40SA99JDwsfjSxCQkO6/0+A/eRQF5EYEQQOE3G9kcFt0v4B8fxfJUt+Hu0OwAyR71SdjisL06rDT8EKfJpIEUFhdh/mDQrlDCFh3tSfXERUwO4hfPYQiOqes9VwiBdTHX2qkYAkDaI+UR2zMF5H8KH6iu/94WF+NYaUMEIi+rBkQBUqphGCNr9QbDJVUlqrH7ThGtDi6BlxsKEofr6SwV0r2t93f5whgyzwX3PxZusE0yHao2IzN/0fINDNIT/LfvGO/LAvvH+D4XBhij8vFirfPSPaQB1O9t3+SS+iEL738nG2/rtQJGQdJBGNFQ639dLdwR28HkfjnwcbjYxQket163Gge7REC0LnjiHhex1PnXQPtE4vL9ScgUryEI8h6cx0v8fyAm+/UKD+ZJvyAYEgFCEbgIHh406GfCHQn3+ezXA/1Xf+YCD9U7IgPYN1nYF/S9uUlI9bhY5zv2B+95FezwuwGrC/tU2xB/1+/V/0C5sxm7R+k3ubEGW4HaOzB8RCynzgCbMDbQ2cwiPSv8sZ5W6YMZ/0LS9Sko67bA0Q7rHH/Y99s17fIOw8TU68/dVl0JEAIIGP4ipYFd2wDsQikSF1gdl1Dpqs851gQ++BL+QIR+Lqf8zhZsxO8TQgKTkwk5BwVB5RddIi5K8xDR7uo2qcKoTH/qZAAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/iRwd6Jsf7idSIUMV7jcJ9of9IRTsBQXVf/D6DgHmzCCtIigc59HO2RYJGQD3IjkP9kwMIAl/IOYRJ+U0LfvFUSYMP7rqHAoimxcOASoqQ/kv/Bv1/BL2F1CX6eRTgQvXBdac4OvbQSAQCn/o7+LM9fwOwRkLC/Iv5Pfh2xz21zoP+Qz8+hoGC7EcJvnCK97d4ub6xbPrCBrrf1XGK7Tdvu7RKOjczrfouwnIHxfrgQ770yENZkUL+s8nzCw6BD+u38ZYtzi8s++f9Ozf1hoT53QlSPym+AxPmC0jBimBDgtGUp008x+3HUZd6OSswBAcQsnvbef6F39dFtrUpKi53PUa6RUODbJDu+UTGq0o3/B1GuLkEwR/OinuQnEMIgHoD+TVEAgB19gbKibn7Mk3+r/oTRpRzVUQOlfouWSjI/T+RbESmjZYw+UuT/3YwoFBbPJfyzQe69WvN/PaDFFYO8Xwtw3jSfnjPvbYNPd/7EYJAwpFMMv8HW6qcu/R5NWVgfzo7PUu598oJ7cjE+eEUC8C0kExXAM2jxsM/bfiL+LE3S+5Oqzjf1V4dL5Iwu4OBJ4A4sn0Cu0cIOQdC7eQK0G/nANpXgKY1lj8U2POf9itDRBSElKy77/hc9KbHencPsvSJTYP92rrf/5A8frkO9oLwgQhDizWHdgKDgoIix0DxwUdAtvpKBxI99jA+t7l9f4FKvAGxH8GOekuUFNF7eYa6zcA2SUENim6xRK+KvtqIvkMzbcVBgO1yCnZfzb6ORmnG/0LtP0E1xMJ+PiBzAH3kDzmCb3ixKHk6EMiODKhGZUOix316X/u+vgG4+3d+SAigUrtuBnaEDFW2PnMMAorN0j6QtQZLyOeFCdDGvD3VN/sf1yCLT9BKEctr+rZiKs8LafUsAcgIOrsTwDp6f8QNu/0AuuvMuOB1OjsRzDVIeUgASMbeBA7fR7931b64LT397jCxAUZ0hxa6f/C/Sc5gWPKDzgXaVgjFDAcKQlBOQt/7P3f8uvR7Njg2wQHFB8ZVcA5d+8sqOoEB//aHDDzgSIXRDMj0mMUCwJly7tdQURV2sHwOQcOS9gByBfv8hzx9v/98hfuOQ/mKoH2192+4erHM8HUC8Mm5Q8EGCLZ7RwaQuL588QO5MW7Eg/XONXUwMf+m/aBEBHcagYlObv2whabHRH0f+7kDLvzweYPHSPTYBXuFaM0KvLyErnXJyItZRw/gRzzOKsB9P/ODQnlIscJ/c/n4vIC/pEGFoE19AfYvaSi+TYbJR8kExEiyhAB2gw9F7sFja8CyB5iAoE1sRhFPtpdpHJ7HQklSdHMyZhvjLD7Bf+zV97OQoJ2LjmzZM7HHgtwf05Npxs19kI/9go5LPb94+7LOux/E1Y5457++hNB/VX8DAU6AV8bQvAfBgo1NlzFGr7xzizTScArFdv05vpiUQIf4H8UehPqHBJHfwfQDAnM0sq//hL79RpTCc/Z7kYxNPAP1fH72BsfKh36EskEEf7qAigBA+DuReH5RRn0E/fzB//uG8Pi84EDCvwdxyvkGBbq2w4b7v48+9VJK/zVGbDSF3+Z4xwv3cDID87KHMf4P+uU5vzoOKoMRR2c/jqM/tzNI0IUBKEpf/g6NRkWQSAqDJUXNwIwHAYKJtkTLQzqYrYN8v7JWsk/wpkBwoEL/eoY9PZ/BKLxOb767s8q/9n6T7vO1fDzX6py/gT2GwlaCQkoHNPFHxQX2qhzPP1/CQLjEQmV6RdD1PfC0wbxGSuIMyoWqRwUG38H+PACI/tVsiIAyqDzQsDjLtdNtRb26+cXvw8QHVMZpVO5zkpfzIyzBTwkqCTe3DmzYkgcve0wzs/F4YH35b4EHEMXSAnnw0LlhNpDJO4eSH+I4uQXIh/v86i/r/9LD19SFhviUFqy09bT8xbbt9QBwwYknEGyPTwlgWGcEjwV3VDkeKEc7e2r3jc9T/jkSF/T0Aciy1nwPf/hwSaBQLrUxVTKF+bMHQokRcHsFNAC+/C4Curv2w+SLdtaLwiBVMktRP4IO99a8hgN2YLzfWE17xsGMAPLPcWXf974KjPm8eoNwtjX84MPztYa49TjMc4s9iRXMfIGSZZNT+bzEPQuWD3Qf7/J4s94SNiFGqYJLVa3szL583Ad90aJExImm/OB11cH/PMP5REs60WmQRjt5eEiDd/C4vH7wRrdUMcn2Pu/En/7BA3g4tz0AxIM8UsV74PMQOoJEx5lyjFDXNHFzglirmIzqBPzFAMEAH8BGLLOFhVkvFET5Tn+U9AqANB/B6ejC+t+OCkP3iIIGSL3Egf7ixUn8p8T8ywL4+yivIFj5CL55PKV5dZaFgPajcYkHWrArl0WmE8Jvxk53h/w73Ss4rzvQC7b6MD81j5/6sqdbbcXEEDQFw8UOwI4BAmBLOHbPu4R6v5Yrf/LTBz+3ozj/P8BGBjRoxUKQtUnNUzDEuq/JFM45usiTElepxt/jSJGOhpDzfIqEnkYEwbYXfQR8jEf7+jxNULT0eTzLcQG5hoGGAEyDH/TL+gKFX853ymg+r7BNA3/2U3K7To1jaBFGEC33d7PI2gq48gVuxUFGQfQ9/2BQEHt/TMuoMa8HMCj4u1T5ac5yCAI5P0F/PgX//UNHRL2te/RJPPMOv7/zyro5g4S/bn/HoEI5BYf9jFbFcW+OgmB7NT05R3uBQ4uJyc6EZs+mRxO4kKb3ib5Z82/sxXI93zONE9JXRbZ+cXKJx/+lG0eNtsCyyrjBhfWf/Mq1iYXz/M7/usoYBW5/yYh5NYRG/8oMxn79ORTLxQagcL+ayLcFbsrxqDof0RLBOX9kLf50k4DJz3qDjvhQRT2G+GgBC7TRRaB76kODvIp1DD7DAyn5KwDsQYZKCnGTQ7k5Q77GhMLGzoVgQjeHWzOLr8LEaQOF1WrtkZEWkbHKs7a3dq/ReD2N1kQGEfV/jEZHw9/+2XM3dkjyvb7D+bl49D78dg3+ea595/2YRTJz65NUa9ORQX+GhV7ltcTL3QeJoHRiZ3ttswDxpH4OeQVZu8hkwXzHDlHNkRv2CLW8zIKKiju5ZgPUkvy1oE4M/PGFrxEMwYVR8TmAukjIgYLfzb5JAoOyiXz2dzN1w/ZDA7i/hZeD7YrCy/pyCH1BGYH9ta+vNbOrSEvQg/ZvIEv8yck6E8XE+jXZz8DD/scDOlQpATogfXj9MsTSDL4AtPDvQtf/e6hFPb0GxGl8/fs3xqq/rV/7C3+J83AFxZgu+y5r2bzBvUgvRYtYedwf975NuMS5ykMMv3XRTcy7LPPoos9JAavB/rG3hgUqZau4DuPfSzAn97x1xAUG/7zBP8FQvpY8gnKkBwPJ3+dFg8vLf+BxhM0DXLtB8FzzQtSQNQY7aXPHh44bQqaFBrXrRb/bekHyoItzTr/gZUCUTvVl7T36/4rAysa7D7dWvgv7ewVf7Cx91HHzQjl9WZ1qTnJps8pjPfVy/MU+gTQ7+7o4c4IGA776epnUhXn7c7B+B6uidWB8Sv2U0UD4dLIq+IYFGbvYxUHRD+z3rTKNONbr7QL+ML9RBYb5OjL2zTZS0zusNeBGX0a9B8REH/jH+kI3frpGAXy7AP7KBXZBN7UHfMMwPYLDhQGF9n+gQnYqTz099oUHFLgGfr5DNpn+y4QDy4fFAIcABMXdxcZBdP/5H/SFC7mLhfoIw0e5wAgFyTp5O4R6cgh+wUt1swVf+kJx5ukruou+nf7qOTotv28qKwMDhxUSwlwHeMnTOAuF/6BptGnGkX02/b7b/0stXsQCeMHC/UgMvTc8TinVvZv1hZH9MYKmn/YD+/zZu0yyud2xsQB8vYJ4w7eKe1C7b7L23UWZDQN0Y8Dz9gu/N6V6AZ/KMnRz7lxYmcG0SxnDf8lCuz+Fn8CIQTS7ci2EiZA/MkRUvPN0Mu/JA4rJ/hAcNo4RiDkCBRDyu5LbGjo8X/bW9MJyzsYszndIy/Y5wcG+MYsHf4oGWkYxvjf+z8KboEdvSoDES3S3M3sFyoLUgv3D8znyxw/NkwKFS6BjHVC1qrODfv86QbRybDb/bldG0cCHj0lO8JLCfG21hZARIEe59Ym0wzs+gDpzBUIC9Pv3wYbIRbMAAvfKQG589IUV6IyPmYeBgL45UIW2ghdlMcI8zUhG9879lG85w1/7LRFGkXY9esPRuzBJfXO9sECF9qjx8DaXn9bRLrG8gMjQDYJtxPTB1ng2xTjbz9rWT3mKtnFRw4h4wMpCTlFfwlY++YXTNIUN9g/pvX3DJY9XK3egTzCD5/b98Y/PBJG++nB3z7TQRV9FtrLFX/vbQ8rjs388ij4pBDz7BzhDeD0n+c0k1HuFc38AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD+jGbbEPtss5Z/q/RXfNq3P1/b7Lhgtfy38J+YjbMG9xL+gEBz52uYU7kLrANgdoPkHReUDCu8FBic+6SJiTPsSf9k4Ey4bGA0IK6sHHhLFG7mjGUrDGjoo3fMiQAzoFAr3RH/XAKWNGgYVTPPUJEP0Kg/gf9rmAfDD/RwF1yEZEfrgHeLt87cRmxk8IOws/AHjwprWCQMz1Bm/QrcwYn/1K2A2A9At9Br8CrUeFuf11Pk58BvXE9EN/Q7u9g4N6/4YDxv3WBEt9X8lGPzIGzLG+fcCGgUpFu32EAPi7LjQKr7+JvSBGv/t9iDx8QD4oxlf7xwO0Pv0HiFHvAwJncM27yTZ+A0b+AQifzb53XQ/ELsdMiLs4gAJ6N+71A728Ubi3TIT7xj0I/MMCPga6X8hQwFlGuSBBODd6wUdCBTNYeLy+zMB8fwaNza79DOlwe1QBLCq5Blu9X/CLyW5yv4NzDcR4hdFJOxLyMQ8D0uk7ADs2pHv1cQZM72B7QNJzD/FU0et+wsDyBv3FRq1T9jmFi//5D2i/KrcGS2cZBGzy/kWDcR/DiK2i/vzquIwA6wJCSoMKd0r//zpLBr5LoH+AyYJ7fwCy9129+U9FTIg5Bru6+lFAmkJ8h2u78IY7hmSHenkB2Ph0UM3s6IKv/X3PVg4f0fdruP7+JtTCDYqGe42yQHUHzEmBBp6rUzJvY/QG3sbM3+BrJroSlzgG9sPcxn91T4gzQyxyCxI5LkC+u5DSOShzgRy5eOkgcdCywSz2SwaIx75BZyODYHrENnfItL5B936jT+7AeAK4iITPAzYBARRGAhUdwb/Jdf8Zevt0g2VfhuyHYEiCDcYSugT3ejCxs8cdRrs8s/TzkA7x4EOy181eSHGGBcW30j6DhUnHV8ZXtoNNxAcBR8W7MYiGxHj81/l9b8wgdfkPwP4N/IsifIi8xoD7dsUGqXAgefv+/EdEkOM6QrW6899uD79ACkX6uD/FxkmUSG7cxlBCZ74LRcGQ9As5xo4dy4EzlM6WN3OBuI3fy49MArOW+Ya6hEBBeTonqfpJcagDX9AYAbk4grlF+AnGKq4KnAsUplhGAQlyisWBzcOWTEIG6wCyPFe5sIyFuFBPCUFgRAd7VVJ1BntLjb1PR7NDwwb4xnW3Pk/HzMDOQ7+DFHn1oHa3wzW/jIZERQHgaYfK7L13hUTykYdEy/kphhzCHP/Kg6jBy75VjZLGTCtq0FCSLrNv1MQGL0NIdEfEwhCpBXJ+RiuHeb1/fyBixn8HKRa5M4Z6i8gsyHCytIEJKn6//D2iH/qOxvJOC3yyPIYqksaGlPtQxUd3B+WFB8C6wf6Dt7h9evr2dVF4IH40QGHF10anhIDHOCDYh8G2uB/hgLn7NKa/ArtKUPyKfLNj/TGvxsX/d/Z7ULkM68F0HL1OMftVBf5Qb7m4A1m6/gufx4s7gwaDCnaCfHr/mI1P383Cx79+fkTGyT09+bXKwz87d3rXtnoF+YUAPo0IDhmx8FTAg87KUV/6XphtjrzwFrmPQEMBTwFNhffL9HsOYHOwRci0zcf1V33x2kDEgq0oxKrCOxIrjcL/00a/xtI4yTrKKymH2x/Z84FnAon5PkHZekIwt8aGEkC4eMGG/PTve8+DDxMIjW3+RsY3BtT5tjixvDigdnkqxb+/+jqSRgv51PW5BU2PC7yJ/3++U0m1BPcJWU1ugOTKX8HFQpMQksZ2Ccay4EE69qs8CIa4A0q5LDv4DswJB0C7RP8YmzijFCfG7NRFig7KuMl/OXLK3/uORCfq7VdwQlHbyPU/tZLvgr5eRj9+B4VwfMv/spyKhgIjX8Q4CYINVnkJAjWiEXxtBO7GL8X3zv0xcb2xusZ8W2pMNYLQ1Hz/9c/nQo7/UpdJcZ/+0XuGiTZHOsaEuu0HxvjJQbxQO7M1Rfg3esbDQyeDDfef8sCOhkjqz8KyIEj2NMb5QLwltb4FBzFC+zZMDn6sQ31Kh1HybUaOUK8NTb1aibh9BDG5zm+438hDZn25fXOwgEW+bjf0QybGQj5Eev1LOnH/yfiKx65WwSBMdnf4/D91QYLWu25xLhDLBp1wiITF/MBGwIWMfMtFDR/9xi8BuUI1KpG2RgBiAYzD0sZz/8FFM0z5SS/3RkW06vpxMIMf0DhTvHW3K6qBRIS0OhxGI1N0xTWAxvq5hu2u7gLEajQ4QF4FrF/Qr4aE/H1AdvqQRwP+xwRKDkOChXdvSL0BNUxLMp/HPscEg0Knt7e0jIF1Dwa8RlzCdsb/FHP3+j9DuQxBucv3iP+IvA/xR5/6UsY0xrKGOT710ddEv/nywLmEyZ/9L/x6kXLwwb9EiU47VMI8UHqQRw5IH/ytuv9sxTv/THnEx4s7vHLHAT5MDH6Bqfz+vYjB/AX0ZTW3B9UH18aVZDyYzvBBkjP9AvQtA5+0OUpHAn3WoEwGOvhyipMBcoV61TZnykrutToxX/SHr/hvMIQ/EU2qQT0rxeHvMXyvynhfQoikr9BCePpLzIqofkDA60ZgRcZM/PQnYkYTtR/hugUwK7d07sUKANDWuyoueX+5Rn7DUH2Eeo+SCFzGQv4rWfUBvvvJSnVv21J9gruzRUR2ebL37AlfxvZAQnqmxn5HQoJKP8CHTLwG3/1FP00BQq430EYujmN/UUJhCH9+SgYJkpJ9rNEI842CiIg+zm5t2aaHdr8gQPqNt8YGBF+DFA+G/MGsQYT9w3IgeMgEUBX9bDNG/UlHgUhAvwQFPj7wvjPzhbi+xkrKMIrEC5E8rI9LKPcI5NJ28bS2A8K/CD2ikH0gQwafwZZM9Mf+u0UBuA0RTIbYfJAtebeA0U0CP7gClPaABLEFcU87+DKBskFspLAG++mytN/1jTcyyjv7DSU4XsiEfxWaxky8g/MzRxItikC6dD7FSu+EBQAHX8Krhri1ODk7BWZ/sIYF+H+sTQB2n/Xr/gWHk7dW8bmLi8MLMzvQtMliK3dFMIiGaf1K16guA8BxgL4+QPFQsBo8X8YExsT5MY+9+hcp70d2Bd6+EFo3unLf+Lcuf8jIw6y184OKa0Y//dk5bYhk7IGF2sZwtrYFfoZSfMg2Bfz9O8qLAp/ICQQ8tkCCRzFPyjYExfuGhAF8hXzBBIx/P1/atLwG/3+QQ/6BQUP5ULoB/ElDgT8EhlA8wYvSNIm7e0PIrZDJAbkFu2W2yQp+kF/KMvU2fGy/7sVf7Xh7dG6S/oQy3T1QQijFg85RD3hSeBPT82dV93ltuQEGLYu9TV1EgFDCAfYU7LP4ZEcu39Gf6sMIh4PL9gC5McxURiguTsIAji2HOv/8yt/3Qn+Zfvv3xevwPIAMjq4CuDqFRYbC+r6MfL354EG/vUjhSe8I/73EAEQFiHwVt0VBAMAECX2Gg3+4H8yJuwU8S/yBPm64OA1Au/iFeMiOuj/ycsQPeLvZxs410NH1S0BWBTeBPzYGfH8BYHm5xoK6urkytkoF/L2BlEYHRrftP3FyAUN82wXSL1//hnvxtI1LPbFm0cj7SEV+jaPF//xgVPqvbagu9PAGiTTuCOtwyAbcT0mt68eHeXBHuIYgRgVmhakSEixwwAuQujyeDywVz3y+T8PENybgS8C+jmq+3EY3+YK8/PI+oH59DwKC2wgXkrKyDv0wxoGDMMptjUXz+gqGdLECcMdDDnWNxK87e4PISzt+jzL9i4F8EX6GH8UGRH4aRj34vwWnwCB8utK9+Ayxd7T6w/i4rkP+Rvj0iVG2BAwE7EY8LznN4n+P3YbGdkBht0PPeeB/yq5wK8NQP85FiL/AfckGr4p/A2a1+mB2/tH6Qcy30L6MkDzzTEx6gJIQBrGGj4MDBoG6yB//gD3CxoSEg96DNHdGkfO8ujZNgckQO00PBUo9joZDTLSACn/mGS1vjyB9wrCEbOd/zin7wQqU+MqPEoNFT+JGNTOEOuBKSk3Ofka29XVZe6tNkvaPd0m9kiuGhbiD9Upaxkb8erL1yQEBN/l/uvT8TrOKiTLKIEwOQLBKfEU8joTCCQaEwYNmAf1x9XtDTJC40EkNAiBBv/g1vVOD+8FAhwU3yTqGMX3/gYxBA6979Es6cr+6V8QtvnwKsfZFYHxjAbO6vj7xhr2EBYg6fUN1/QKCAkQFyQg8rUWCOX88PkAHdr+fyTr32cbRA//MfL+Ai4sMwEB/uk9HuLvgfMTDeX9GjL6E/9eMPVzFRifiZyhMAWsUvA45l5Mxe6dBSfeDiwDyRJY/IG3118VWRhLxbsk/OXaGh27LoxIrup85xnTBf4WGrtlJy0xgQ7g+7kYCN8V1RoiRfwbxSO6PfX8OgA0DceqLb0wJxd/1vgQ3MkAAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAP2UaHNzqFOYfMn/V8+vY8hnL8fir2QT5Fc9fB+/tLfki39I6GfQIR4yBwF9GaOEgKcGotbwpRcX9SZP/EzFduRDr8wdqmSD/Et/+Ecb93T4l/ugJ7xF/E+Pk0ATy/+UPCtLmqdcE8FMdBrfF6cPFA9QgD9sG2FAfY0fG7s4Z39XXTwHYgREiPM4WHzcp+TZHvPUJNu73/iTz5H9EwvKW7LDt3z7gzaml3wbcYRxe+lDf5wS7gebU/TQR8hobA/rw5tr5OwpN6+oY7fQcGJsd7xOBEPQEEfbnPRrX1OUauS9BLBEK5BbZ+vHW4vO/KB+vGyFAnUbxIzpLGftHzRF/zRBFQffQLr7/rTfn55Hw3dYyDB5/79vyCJS/IiE5DdonLNYR3NHRqjO08dMf+AEs6ucRlUcbvg4I/SQYf+a69+Feu8gbI/jyKwrWzPrr7uRXEEA50HMaHREB1B7rpfHvIvy27fzkD38p2PTu++74DvngpSvI7DCucx0xp+j/EMvp8hY4I+vwU/cZP9oWw9jS+xEA/AsMuQT8gX8fHvq3eTetBfw/CCaBJmrodVnRGpDimhAQ/d3h15TBArksGn/mL/YOu/PfMuEZ/hD0zS3rswix2fDaF/UM/Nk2BiPorRoUVIwGURIZ8OBhUPHAGAfdFc5UpBDPf/EVmgVl1Gk1J5cb02Sx7BE1VTXf0+LTpDVg7jT5K9BDCE+BDefA6krtCTnsGdD7raSBagXUAnAb4h0gxOzs8HofNQTo1NTw78QPsFq7bRpT7WfU4e393w6yzvztB39n4KKahPfj/hf5Rdn3/A3YyhohL4hKFPnbyhItMcAuwObEE90a3Oz8+79/7jLEHxgtHcJxHOAbFwsn7Sr5uLkIDxLVHdWlHuQE79KBSeC8BFLrPO9jdR5bAetMH+EeIiHtf/9ZtOOr2jE1OuEHzsog/fU7Jib6KTggNX+pMysSHv8BAEDAMxEC9DEXHfvl4BGc9Pb4+MDcDDepIPUJHfXe7wjIIQ7S+fjoE38k3L3o/P8e//wXC97ZG+oMsx32CfBzGBwF6zMFR/RBCsDlGQNP/Nfs8oE5kOYX+NMBBSgcry+n3eguf+4E6E3jcyvGwNzkCwHrJ/zmx8/yjtiUD91pHB/Nf8+3zdenEbnSEBlXF3pYzcHNCfT4zykI3Md93d2uGh1KvX/n6djPijU41g7g1+ln3QzIvc4h1jULTuXu4F0C8yAcOu5EAxOt5Rbn8+M0IbT+x6hEDvzUJoFyN/ntQU5vIANDGSv+g+za08ToAuIsnHLQwNfgf2/k1i6DlKhdScaJ5zYUFh8gRpoWL/gGBQv5J9YBHdoeIxYd6Bn0AK7T8ufAgb4v++IcGcF5F/jrvb43KLRw+Q4kf+PxmfP57+pDWCwi5SAvrNw2G/hPn/4Z1dZyROFdsxreB+J/4GTc7ec5wQDLnRO/3AcgMh3vR+ogNWop+9T2998BDPcQTwklz/29H8EGy9fUtYEEHeYaSTyf3E0NN/4Nv+S18Vb5+hvdDdXx9RDd6T0B9pKBJBerHRw4/Bo+wvsL9fQbwk8wJWFV5+kM2bwh6BChvMaBvd7scxkgzDbpFbwiE0dh9+LGf0XOKJ/Z0TGxCwMt2dkfEgDMyfIYmbgM0Me2Ey0R+hY69ajq19FL1ykH5mJE6TcwGUN/DCMEIvTaKt2gKufw7wvYNbXQ6OOoFw76MWOhKQ4+Mih/RBnzkx30EStB7BMNOPLiNB8EgeC5BQLHCQVX4vYW/yMPHRO5E4kc1zgb+IEO1BoTF+EOB/YGq7ZH5y0XBVLR6epAN1bn0QmvG78gqVq4ACYxgdkYCtOczuNeSw85ai14ljoJ9gG74GewOBzLCNUAMxkAMuIfKuO3PQSBLZU7Qtq8HrkHCguuztzQ4gYfNQkL2ucM9vZpB77tDw/8SLD8+MXjB7d/EwgMDP8YGAEwHPCSFSA+JR42sQna3KvNy4HaRQxsJSqxIg7EGQMNUXrr9B31BrQm8bzgx/QTRBEi1y4ef8MW3QC9J83vJYP6iNbT8JMdAiAlDtsE6gN/9g36L/K6FRsZ1tM88xA45A3NF8sB6CwYHEn76x47VS77cDXhsRl/1FnWBRzk7MbJNiy8Oefy3fwGax3IEUsULKLj78YHPS0BgTscKCDsStgSKROj5PgmzDVgJ7EY8TN/Bc+95Pz0wuwRGDnVFv/30v7VsiI5AhVF6lIH+g1RGNHwPkAOPzTmv9pG+CIFf/vMNs8G5itQKdEYnxbgxMA09BXwjAzcsNahJuhPB8z8GiHQBB2j3ePCGdQNRNxHZX/73TAYBMh/SC8jNkKk8C09LfsAI8OPMSIMBzACQvY2INAkq7sYGC4e9A/IxSXM2iObHhi52++XFoER2Bvw1B/pKh7p/8z7pxfdKXvrOBzcPNW9+fzNgR/uWzgqROAQJ5shNQjzBd9+UyoZCMrQAyULJzX74OMpwg0FMfouJgMjEf8b+3/oAtX2LAsOFzjY+RIK1OLF1ibqOje/IgOj6tRf7xX/QYHIAGgV8ximZxve4X+/Cgv1ECABGy286ggGB+bb8vQQntD/3NcLuQTx1SAYB/t/iyRIBgBM4ZUq/ghEavgI4bvn6eAX8N68rz9HBe7CGJiyGQr8+dYt7DreIYHwvg0ZrtogCw/oSjTsJBfLEcFskRj1nAZQ5v5OdbGyMwh/HFULA70hqs3L4zj5FkpYvf8fICoZTSgN9b8usuzPgfbs+NK1/iYLEKkRSukbUR2059UFNfLiGMy+HxT4LOGSP0fl7BMnHPUF79f09QTRTUAjnyAigTExIhkf5/jogRIBvxrx0VIADDBHTSbK/8j7AdhJ5xLmLvEYONoYxyXy7jdBEu0aKPH74+zl3SHYRC29AwvOCVxPfxEIIPc6GSUG5Tbqyi7+NRYsVGpQowYAN4EJ6t3pxTklYA4eGCb9ChkNBCpnDhRFN/DUwg49qh3UfAGjC8oXygmBwFXV9wD8Mj4Xfy5qCyHLy00vXAgCKF3E5ko+vTBCblzrtF7168u3ITouF6nl4QHoDC+bEK/XGH8WChkKIkfu3sgT1eYjEsc7KP0v0BcbGPTRBQIBONbJIw4jGbIt6dPAdgyB9/saGF7G3Dv93BgYANwjJ/Pw+yoDQOgLGs5TD7rWq4OsnYEmYt0bE3U3Ss7eGt772+PxBAjlAer8BQp/Og9KACDE/goQA8PVFUTYzrbmPhc2yBTcH7xSU9V/DA1gV3IIDcz1QqG+g0ygzS6bB1HQegIZMcgrPD7y+lMQORWBJqHnCwA33shBQ3nvBCoKJt63G+U4GA3H5C782z/DMn8HRfDiHA8f29fxQdog9cMy/1bf/AkXYxn2vDoL8ekmDH/yER8jMs7J5NP1mrnG5Efk505bHDnbJjAYGAEB3RkQK/gPSAYK/jrFKH/raSCpKJcQuBK8M1XR89xtFnLPO+YMgaFiKlTxDSx7HKAFELf17VLI703P/QImrl37rxfgQMIm/dkiwflaqivw4cD/RijsYxIoTCw/NIHXR90F16EYRP1TxyD16y/T3O5kScMQBkQsIOT7fySK3wX44yLAFQCLGRnk4DkrBKH80nQF7AYS/BN9OA4hM/YYgdcKxPkABU7zIhnG7KIPqBz+4EHwF7mBCEayzu2vuvu0GOf+9ypT0DHYFb0WpbOfEentS/zcFzmUDznX7QZG9cFd5jLPPCMcMPh/DNogGJ/6i/woMRqw+eUYlizy9tXUgUdW2PnY4wffH7Hn1QH0+hj6+ijzC+EpHNXeMD4i7woS+/IyHIHz6Qrw/txCVuP99ZUa0vv/JtYq9AjPmgC6RoEEJvHNG9wTGNjx/eTE/AcAH1LSGAsqN9UgJhQl29QF/9OB9wXt5dou7esgCu4BOAHt4tM/LBYdG3Pz/O3t+TcbL/zPagI6tZ4VdkDG0GAvD+qBgR0p9RYXQeD9k/c2sTkhHA04WuUxfiXG6ex/6g6x+e4RopFBKjTIFwofp/0n/tWs4U4VfQ2K4gNjaH/G/s0uCf0IjDteByPKhxcB6EHr+zKZIKw5HRqPPi+1gZ39tctoGvo8MkLcLZfEHPYaC9UtOQ4e6wzf7C0B7iQW9P3Q3n/sxO4M7wEd0Rcw4gogGA0YQRTv5P4H6cghs/SBagxADQgBEIkg3vP7CeK1SAa55BnP4scAABQm1IEh4O3XBiElxOcb6Ofo3rND8DJESvPaEiQW2CjAUgoT//Ae1c+wD9AOrGlOXvbT3mgTgRAGFxMXrbH0FcY0rRiaOxWbBc3PBQzkFk0LKjtxvwl1yBf42Yd/0oseVRbyL/IGMjFG2EcJ8eI75hB/udW+UJssXNtW+ha2FsqqHQAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/HBoQDiQB7SvCEgy1EPgj++D4vfsc0/Yt5vD64goaD4ERC1sZ0jBTXaAS0Bn2fxq6zd3A1ywC/d9+0ejUI0O5CxupLwruGh3vXtLIwwTX8DYAGw37NgCyDCQ0Emj+PNd/0R4uExUxkxkrw9FBgeoe9HFT1wYDH8MJxeX+KN6rDHMZQhSv2/MjJqMZz1X59/8dMEXLSDf55b6BxE/xJRz+au7/gvtaTvDa/CRLGRjuccf98TMQW+0k+ycH6/eVKoEn/f7OC9MwPA0EE+gxZxfm8WYNAYGUSLhj+r7wSDu61mYcFAg7Veo1Czm92bBoaDQa8E/eA/hcFQPGhPQR+sSBmuDD11wcC3vUQQ7Uza3R8P3KHP8ONGL/JvWBxFDgF0HlEN/Q98vxvBTe6vABJObuEtsv6BvYz/GeDwO+CNvz4hgJSDdZP2opExPxANgrLeQhfyoO8kUa/Qxp9ht//JTO3QzsPgQrMNYXT+PFxVHKINbfwrrPJUarGXzaxiC+4fLw2eqK58J1UcVD875fODoSCTPYgXsJBVOOrxvr2Mss58gVS4HtLv2/9f6o/yTt50Ae8sIh7BYhCAsa6WMd6/kx64H2+Qj39vnu7agUB8gWxO7ZHfwm7O0cuvEeBhFdGicUxBQ07NHstiXiOBqBR+LJ3PrqlSeRPkjYRhnI1B4F0hwfZn8e8jtWa/7p5vtEPR2fvDr/4+qwuGQQ+QXlGltcIQIZX+XY6dceORzu2qvl/NcVCTR/zMo+seAvQX410Gm0MCrMGd9yJx/QA8wJsMD+LSnpC9/9HYGvM0cE4xBCLPbeQw/RrRqrRR8JJTi1Fi/5y9zG+Jt/M7YhEOACJxrYAyv23bb71dwZ+UUvAVwjBDvF9wIfyL8F0iuEGQo7f/0PehkA0RikCcMsGhMCvx3o6R7RaV+fKPwxWzHsoaot/3PRFvfVf9QN3rUMOBjmVH/N2TtFNvusXkDuBCfRyKGdSyL9VKML4S1L4/xKNIkY1+FaPkYEBvzm6n82350OFPh3GUXETjg4anosKQqsLQIKGe8ugwvvpxMYRCaB50vdl10BQd+Zl8zZQ+wjDx7yDQpEUxnZgf1cZrMOMi858hMkPQ7jX8c5IWW3E/suENcB8S5s/6Ua3LoT8ScMgcYlBL2uLt0TMdTgV679vgGCGA4HGLIV/j3cGagc2L7x2fJxztQxCTQQE4H2+Aw5QvjbCa80FLz/DSLEzBm4uHbXEEn5MyW/ADxHuQnKqI/qL9rou47dEIHK9Vby70kc7g8ABjrSCw8GBt8aT/7uzRLWAuJ33PwL3SHtC+DYM4E4HNj0/Cnt0N317ccYmAXyFtkEAvovPn/WriIdIDFNMgDfaRi3DZZY6Ak+4dIOdK4Ff7zgMZ967Uo5Ry/TpJCBKzk/F9Ab5CXtRlMxOuvxgSgCCx/48zsIDgUXAtMPYggbEMEo0MxTHbcB6wDdDBblvdQn/Nnw/o1/0RQtKXoGGENNsNvnKiS3dRrK7ccBB9AE5DohAb/e6QDSQhAALhWpUvLsQoio4oExMigc0LVb89mf9s1rqHzltIF02p2DK9M2EkHWi8fP9ps2DvmdGmJqEfPuYiXJpu4eKMzp5i08/xH7Ttr/09HCxX/GyPemqRj0vWHi7Qm0vjgA9BAs+DoxgTLFs9Dzwi9PI9H+LR8L3SIdBDzOMQEk7BPv2fDWwS3t3QhHFUF/BrRYIM4JMBMxTRGJHAjjf9sW75wy+Bu5u03maibFMs5J5xUKIigZFzj3Pxhw7Bkrrz8j3bP/NyxKMxINExIXLCcgx1XisuCoHnIwfzU+zcYasWuk1A4Bf+iGCexxvB5UPTRcAz8bZvc1LfmdBFgZvq7oFznaIHQdqPNACrSrlUABns3Yp9rdqtyEP47CfxJDGATpuxnOVxAFLS4EI/4JLs8J9g1Tf3E39/sB8OYdyJsFGiL4DZsZYuJ868nXyKcF1rRC3SQVFsUKgX4s7/0GVgvRGr35U++JGNn+fyb7GLGeRwjp+V3lN+us0j41PjA4zwAw38fwaw7gix0q+vpuMw/aDX/l89sTFoS89w4BGzDpMy3QKU4Dtz8ICZ0a7wivup3KQYatLyGqqOseBoG/kd6iKQDzNbxq90363tcAHIHu1dkC9grL20QyMB/tXBb/NOAx+dvVngMlLSjaxwjVNhsPJ3/94frl1PEMEyoDPSwVV23KIfY3/gwU8lRF8ue0ddAb+8Cv0jAn50khM/G1ojJHtyqTfyLC0HQJlwsl/fEUIjfGGr9wtfQvf+gM9RvQ98dD+ujzG08W+uYMsEPgDTA5p/fuxBkUYwxCf+/JSOYbDRnyiRIKQooP7B1MwftLAgyt6wTQvyQaM/FKBjfO3EkcFxr7Tv4UQn8FUxzhrnvw/BrLzdlR65hBHBAsf7wEBeDpHdYaBv7gZwi+R75K5UPYPfkV/EfMAjg+dxtOVBwr8xAyzlvZ+zR/v+1CoQjVH9R3jTcJ+63j1b7EueQZowaHNPwXDvsagSgdEf7UtDLVYNRMpA/gKAEJ6QszyCUKGTDL4WJN1EvGHPLwLgsJoLd8DvI2+SJXxIHr/uJVIP0c0hiXQLsdsRvjq7Ua5AnIJGINDeblG3839CE8JhbYJx3RohgYIwNffKEt9ooB2ZY6n/3rZZgewIHVEerSFKw6ETIQ7U25HLgLf+z7YMj1H9cS9Aq+9PGoAAL//isq8jQE7hDLHf4a5hqv1NZDH/jyFNgLCgQ0Ccbz1c4mv1PJufR/7a7+xg79xs4azpLvpxyB5idY7ezDEQAmTQlYFQq/dJuKI87qEFJu5wa/F9AWnC629x8+/f0zOyXS/JCDkfj1V9Dk45oHSbMRgYW5zBm7YjWmfhx/7PMJ4bXD1nUAxDEIQ8Ap9j4K3AcW285Q4goZhkkPzVH/I/gD0fC1BEcGsSdbXKb28+Mc/fD6HSOBvUJ9GhXsyeYe7Ooi3u0kAd7zzOvjga/URQ/B1F/38wAD6xXpLBr337f+IQ9NxTfCD+jg7/JhPv3zCxJcVjcUIwc29IEKuE8b/gEriRoNDvwr51UL5n9Ot/SmFvcI3y7R+OTBJPH9nxQyGRJruPQVc/sH3+83GdR/nTzoFtq39BsMNPTj+V7b6jfUtRoJ5IoO8S2xJBgP5v3S6LhKBDEJH7j0+Twn2PBS5YHuAJEYdh6t5DjVmgl/CcABJA4wFOZPOibrazax2aTlryIR+quBHCz+90MDVSD3gQ8KGRYSL/DpHQDVGhDn9BQeDR4J1wwAtxvo+mbtDhvAzwPGG/7hf7vn/drjGOT8FhYsAv8MNzvvDIsZY7OBBwQEV8FBNAwE04us76E7Ucvq+BYuS0/fTRW30a3SHODlQDrwMP7jzdUZFArvNCXB6CsPEzF/FxTzCwEAzONGmRgjSsYh7BXG+OV1wesGlOI/7tQIwvsEPNvaA/qB3K3aSd4aohCB1dy2OPMxIwcty0h0MCSFMy3bHBzIAMjqJtrl9ObMGesXh+39D0H6Dj3swhYEzB/p8PM95+ywf/ETJdQI9wDi8hwsKz/87QIc6z3pygTfgQsVJ9sX+9gQ6uEu5fIlJBrY+IcbIwH9f/rtB7MZBj/r5dD45OTjyxS/DSTOPkLr7gj1BwPUGXOkFuEK8vHqMAobGA4M6SLYgQUWDL8K+r7k+Pw3xTVZ9Bms/JIX9w73/0gm+OUSU4H3EKdCWEzCIxcO+gWHAM1HKpkY0CN+dMwdM8MR/cJloFQrrC1/ABNEpA34AfjRLu7tQs3wGxT+9PsaSgcwLisi2/ooCRQffwLj7CDzALgBKf8sJ/gBHBps4ng6Bysc2RUy/Lnwbba8f8+u/FjvkCD86wsphToctakYQA7OUR4j+y1Y3w4L6YE7PaXpRM/VqU6Qsbcdvihs1EVvGzsR8Q0AnAAn/PUQFMx/ycPlIuUPGw1dAuEP5coJDQX39hoYCu/T+kvUJiDwwhDpbCDdSij+3+yPRPscGSbT3oHiwxYbHviBOtoTNCA+BPW/A8gi3idBIe/7BlrWLvDmHLQ0IilzGW2s418jtaYJLSMIH98hFxsT2wH3MOF/zOi2L+8BWPA7RRrcf7fzGCk82/riKyUAUhw7D/7x8CUNDBrd7vqtHCrk/2UazRTkOQQam+/h/gzwB9UT0IEH5jdDJU7n/+jl+NhqT7+xHNf2gUPgCc7eSSny+/+m7QBNX93bFfoF+vHk9wcdQ/jbrRp/RPsM6hEA6mDxyOrNSuTtFM0VCQwVyjLy3fsf9/gt/jwaDdER1A0vQe9IId308gZS3JMO3xJ/Q+APHRgUy9LiAdPsGQ7OD6EHaX83TdooD9na5tAH/vMHPzmq4Qos0OBNMCUgAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD+7Hfi2/csG4C3gvBsqqA3q88fE4knG3/yQaLgKNhztfydBRxvv2O7A+ecKPEoLNfFv8j/2Cgh/zSXGT1RMJSzhoU+1IJ8fLjAt7wnjpr1h4u//f908B/K5H7jE9SGx6RPIGIrP8wWpHADspy4g0QsXzSkj3IHM2UEYqDL24stQSK8osgr+qxDVICDPGRjj8U8tMofp1FrD7NyB2SHXOiREHAnhNSLvRjD97eQdfxgj3PAyAzTd16YiSPIYsKAGD8LsLsw1D+cXFCcRECjIG+bR4f+msvcHMlGmIEM/MuMPPGEKw+HODFAGLSl/UNvk3B0LFy3xYu7xCd/B5t0SA4EEPjviFwmgKezi9ln38D67C8oc4eyvKoGTw8qoJirnMsAg+QLKAQfkPgDTlbrTLacX4v8+G/qU1wKKKQAtRLl45VrauStg/Du37OMrYGSBybcxSVD5Ih1AF3QNCcGgB2sTRMhOwRou2aq+1c65J5T7qecPgdPt3iodQaSxgb3C8PQEEtEOBdwGDBqjPqLz3gz7CNLf2vIeD8JDIb8yDArvXy0bgQH4HMLm0NvnLwVNFjQkBP8XEAhM5AAReRwp+yqnpiEnSv5pvUWsBxKFNXQXgTv2oV8lSvUyJyEt9ZkcIRJdPRG52AtHEuQlAViBPAh2p8repDqlGeMO0gj5xr9lGr8pge9QYEvTiwfD465N1/pj0x0pMxO+raNySez8ywruMBwO2LcRA1EqA+b9EezIM/jRLc4jyv6BKsLuMNq2IdID/1Ec3fMR/tcw2gGukRYyyDRhKx88fw7wEH4JM1PJ5/crfCGDHfYJNNPvXj9ryOUqDtgL8uCqS9RuJ18Taxd/DBVEFzXc/Bl/QfnhOuO+Kj3oj+ZHQDt807LDKfzv8Ngt+15S5d4P6YsZ7vXd7KkH1Wm3tzEcQu0XLI9/vX3uDlk0WS7zyFD1NRXgHynVgUhCyMLUaQ4FuTYFSSwfh9yl273gjO7A6fCNA+fh0hyn7OcwFrEYFP8Yf987wS0UPdlY4Pf/PgBIA90SGD/fB0EcKhIIf9xS8LXGsCEZPtjmJODwIwPjNdHI0r/xFRe9CTDYG+/tAgYQdH/ywcdcVNTrOMlH3PkdD6pl6T4Y46jt7Uj47hq+WRAjIxohQZ7LPB4K8x26JR7lGBvpR55NYsaBNCTa0yId6n9QDddc8z6kASQIz+qm8PY4vmAxSQMb6wjq6TDaAA/EHftE/m40C8nZSgwh9zACvzEQwNQ7FOIBge/mTPzLscoc4BvXBEL6Cg/XCQLOOOHNzNv6ENnUGwBAivQZ2RAMf/UgXGEgKM/oLtqV1OB/+kXadPI5KBez+ejdmRWyHt3o5Jbz399bHdTc/wfp+/zuJvYGJN/5cYEAvk3NAiTl7Rj+yxBCBvS7sx1LBWhBgascIbMQ6BA6qN7u/PHZGMXSI9JF7bwsXtLywQIdzPXJzC419jn3JEHzVcocxNgmf/X/4YcM/Cn5GfUDHWCXG5kolund7tPGsA7q3H8WJSVht2D33gExlxAt9DgHpcvWCh095M81QKrL21xFMchDBVwzdZgjv9uq1YHj0Nj6ncf+/vIc6hAPG/zg8BbiyiDd/fDu4zoMf8f9vh/gvvn4G9oPyscUGtj6sCcAeBdiutza84w7IKQ3/mnzLxwTFxkoNAwkzMOBrR4G/QoUAYHu904pIMldBkk6SMYlu/SFF5P74cgQqf4ICdocJxhgIr37q/L6zTYVfyX7ZUP38SoaOB8o5hIb4a4j1SRDHa9X/NYZMPsM0hcVM7LrvPjnKp8kNu5//KA/ZDYztLHceRzJRN7t/va+Fx6zGNotC2Hze/z9qwG1abNKJYHk7PSqyrEYP+CX4Fo9f0GlO7zmEfXn3yjVCRIQIiVnAYq7ITApHLI4HAvFCYGQExsQ7iK3O7cb95nT/tXz+WWdQBUb09RrISm3KBw95wRzNY/dCAYNGeNJDS5yZoqmTbHZbIEo3+vws8T68XkgJBUAMjLFy9Zp8xGvVgcoZTvQE+vjgUPM4rng9afqzARhGH/TV8QIiuzFQgP23xU25Ez64cetwbCHQNbT29X7BzHRGBy7OCNZ4g74/8wNZ1w3gWMCxyhPD/pNUU39a8Dr0ND1QJ8bHuvrPiOTAhv81ujIS/zKfAPd6f7667UATW4CvIEVGkhRGC2eI9CO1NbH6SjlVxMNzhBHO662Kwkn0wAb2pjLf8D7Qxknw+d/BzHY3TfA0iMECOeD6jdIOpfd4u36wiH2yzwS9dQZ8d+yx/bCEucS1vAv5RDWzwq41Nfk8aDmaPAFzRHHgUQsGuCB2fo+Awc66xYrW/A4PBe2z+rYUsjMwRRRBE71FBoRrxvvENPjEA+2nxuBC0oA+j/v19sNNSt1O+EI6q341xEFKKEY19lgKuIdpPV/zET1SBEbRUyRzz4n/1vGDrEa7E8g7PvSGA5n9vaB9ibKGAZgM8ziV9Mk7dQT2h5CkufKUxkKBe09LBo3FUHiOyEM79HhRvEH4/HniRzmB9eBSxtABea1La3rCJMZwRa4AS0tHOAGuyHK+n9H8Jmu7x4faSs2y4MXDbY9V1siGfpb6d8vIyzf839PV+IKQAXmYe6Zx3NCrAEzF9fBwL4PZxsN8xAaDTX6HgrrLebt3hkkN6TVAsI12va/7xccf/wbCoMZMsxT54POY5fb4iwSbQM6f8r92gD34SG3ODXtUS3SAi2nG9YZsiCREQ3KQf+a7NHy7X8bNAA2Eud2OP8I880cLvUKKhkRD9YCG/MHGgQSUuKprAVA8mAF2QPRsOmu8YHU2e8jG9wZ9lM6D+j+x/Hw3vsFCceBF9gDxTO5vHmfSSM79fXYCWsiGVSqAtTQHVbuSr3YPswymhMXSzu9FubrgxAbfzT9Ny48DBo+1IEZC/gU4vY2eDnuyUYDDqos/QYn18wKEDBBJBgDEwgYBEj0Lhc4mwBhJiu/GwfBDO07ex4o/bzhZsKo322egS2VGi8l8OMX6kbFPPUUfwa6/gXsHCDxCPpizTO14//2M0fkQxnc17wzEM3SLOkY8QsmNysEzzv08rYmCH9ugc7FBrHnzCIZCs7IHw4bKFZFI9ML4gIeohVH0TAeHiyUDoFG2xv4BRsUGi0QUPTlLOEuZpP27EgQ5oE4OZkMnTEcrjEDPShzECQyaxn9FuT/I/bbzDjLGPQYdw/l3gE89Zzb2C2BAoTsLkvqAwQaMfPQ7UZHBPbaEe3X6wIIOQYegRtO+CRc/C5h7L/+sufMGRU/P/oAwcNJH8zxgRfOA3ATzxAdKr8sEOP1d7+rHw0QYRgXLCGtGd8G6s/7yEcr5hjKOLEPaOY1uD8rf/j89A8sohwa6+kxFQYTMMjaKpED6+6mca/HwR0U0up/0HL65VjiNtOLGQTj0gL0DQqoAgDEoArXnSwp3j4d7gkAgTYIPiXo1Fxbcxkw/CHh85NEQkezmH8Q9BIIARM2xSkC5LRg2PDH/bS1RSAYCNZg8su26vT74IG1Kicu7BAQRdxFTT8fsNitQOXT6eAaGePD9ffsI/Qb2DYsBqnHAtHj67SVg7wVfzYX6kp7zGQCMhkGLeDjKBb9Fzf85ceuyUFZOdyBDI0W5+gGwUsg5TISDW0a1kqj7bzjJeUK7EJjER8ff/D/Jt8U0Pj/DPUTHEYTtgwcGv7m9QPD3Qvn5sV4LjEcJToD6GzSutgL8rzigSEdCdfzRRrr0U4a1wXjD+E3AcYOD8X2F+f5EUEEAcnnJ/Y2gf83zoUaS+X5JiEJ59/vFb/3BRzp6hT0KxyBA8kBAfTKE3sBFBnCGDBPKIEJ/0dQ6gzcxbbV4um5BBL8/i0jPkutQm4Vtt7yDBr8QOn/zwTRJh3oE/BADP9M3Bvhf/z9BA7hnTC3DwIVnZUa59NTHvi91GyLHQGt3vT+0ij+JyXk3oHBxzvm9iKF5w3KGA/b2RINM1n9+rUR+fIv7YH5KGTbIgL4vuhTwfnjnijlMBjh8PjKeRD+k+A39yFm9lMSDc9H5BXy7NmiKB+B4O4RA/4awyUeKAQk6B8HDK7KyzDQ/hk0wdwIF97sfye70uH71SMoGLe+g7Tp2xK1DgAfZXzTTa8a7RPRGiLYgfkOSMnyJQsjTRr72sryKQ40UCkxf7i64/8ZFxIpE+UbPCAOn+AXSkPrIAoZDvrTL0VaxwoKMujLwA77yFEivWCSDQgRfzgGt1srveSrGdYd0iSBQtrrHc1Vw20oYcz/6D3sqzou3/fUFUo2yhYADBry2WgF4S3pyeb7F/EfICDyJxvr60E2vCGnf0883k431ToZUxKUJH4s2PeyLOqxi79/Hffy//LQNMkTKuzNMyFtFOoAAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPz4bxcruACOwtw3agvm4RPgmbCQ0Gv/FpASBFB8UxNq+GcCPG4GgdK0PD7j6KVe5RMvhb+n0Bb0ispixA+C5ltrW0L6X+hz3IPukGU8oY6wa9w/YS/HfE383BtfcDgO0K6wLPNwOv60argn8qrMN9/WCxwluz+bw1YET8BY7zyCwRRZr9QsT6OHMGb3/p0cCqvj2+8ZQtBnnEsl/ERIEvQR2L/0A1+rvmu7weRwJKn88G10Ji+/rSNr37VTl/jq9U+IVFvz7q/X4J/HVS7cbzawkwtgNIzHFKOJMXuLixdW15yPVf2MGTBbjIFdFJNLSHA3SIfX2Aynn8NjyCg82SAJRTH/TP8Tfvkn8HyP5DDrK/hrBGeFSA8I6qrhRCWW+xTv14s8OUddb+QehkBMrGYFh6HkcEr7sJi/xCVm0gfXj8poy4uyWY0DHe+KrCuuz4vSzJ+EgHF5ELjDuE+Dq9+7l8Aw8qyrFyftPCD/a4gN/GOOXCWZDAh3+Af71PBnjHAkIBerkDM4IB8cEChK3QiocQIEV79AfWwYb+le5OGkUyzwADwzKNUH/MiUOGi2p8Ui1Bg7iEIG/MgV5HNsUn7zz9czm0e/JSjsNY+k80RvIK73lQel/TjIG0NgAdxs1kpR/XDs8QxjWCegv1uyqRswerGDs7NLlMCGzHD3VCN4akTnyCPAxV7Pkf+sF5ELNikULTLNEF4KKD0jFsPnoDME6HR3nANwZzNr3LEnp9P8QsFLDFoEr6A/RGsc37v7IAh3iAByBBBey6iEEJNDwFz1W1Cbn+mz1HvfvRTZOJM30JSX4kMgbtBn4vhvwHjOz9O2B8C2pCC+kXPO75xwUynuLhjnV0PidHggm8Qvz7AS9DErRW7/ngc3qCPkoLP7w7L7WAh1l6g/jXRoOrKAwUMmu6MxCIyUldCQ0vGgi1/vMf8I05uBb9jbc0J0a1/p/ulPaSgRgQgPO/s1GitqqIPdbtbPS/R0fChzoGOYiHeUYEfyB6UEyxbQPTy7pRgUABfRvF17AMTj/y9Qp3RQGMBx2K1rC51bx8B6dwQXpvKwMC7LtrL8yjzbBDtXj/3/2+6MdEbHATzXrHQoO5CoT6usE9wkt14FHsfLfDxX/8O//4zjIGwNR8N4b/GJr2pzGf9n47eZE8AHkg8kVrNjR+6jqtXV9Sx076f0j7hAFAVU17bn5FNU7IYEo1LParO/wx94+/REo+zIZAj/g97XKwL39Kfnn+9rxzwu/zH/y1t+XDEUiCmzHVXOdGkF1ge/Jut5Y+1rjkvAC98cANdQlwxC79VCxVVY0nBw62hwD95Mhf0kdASANGMcGABgD6PwoJ8q6IhszQxP17h75Degb7tAvgf658qQGJlSwpfM6ui3PIAD4/wnsEe/J+fdfKQJdGnbGV38ATxKKCTwA5Few2z9HuBMKuwUHCyP/jLWrp6tp2hwkJANP2ykEJeczBg7S5eQXD9GvC7nIDSEMgfgEwRkYGXMdzAKFsAmxj9jYGe4twioB8gomI/V/9B8tDX37zkEe+Gh5HPrJ6saY7O4rMQIG+e8TMx/+JNMQPIHjyTo7TJrNRegikRz/ZqY1bwnZDwKiTMhAPw/if5VtIuQaBw27Hh3767Y14GMdAhnE89S9GAwACDoF8uYAgQbt4/o/JSAlBjXD0/H55tTUHQsFmsivwcZ7BzOxHBILCBMXtUm2MvSrfydN4O4ANVfD/B36D7z5NAUoTs8eN4ECWQ0SRP8O5yjX+c/L7+rM3/wb15kc28FEEhGBIAPMMvrxKZ8z7A2i6w3aEjAJ+AZABfH2AQ3yHLOB9t4qKOIjI7QWmxYqcB3A0gjbtMTR40kMg+jvNBzVtxtOOSgSGgwQeraIv/L8/IENPS4bLVKm//PW3uza6+CHJzAcrRymZtbYwQulQCAt5gsvgRI8JwYG+GAQYx8r0LpKwgfKHNT8D9QzAk3iMS0C7A3+APhzyBbg1Kso3yfwKn/+AQAovRrdwO7jsy1G4/LNAit/C/SsTRa4YhAsPAbeKfflP5yxMVEcS9cOfz/k7DMRPvqkrJeXx9j7CNoV79IXHTkJLRVB3gFbHdbPCoEAQGzv79T2JeAyERj+GeQhqfbS1yYJEjTMP7LwDhuIbX+IhJhfyioCzSmeCSzumWsS9BdYMy1SZRc3YfThehgcJwffOzHXHYsFGv7YEEzlJNSgUWaZ5YEV7v3ZbrzscxcQHPhDf6TMYfRCppISYhngEqvOP9VffnJNOQII7pgc4R3aXxsY3QoEKFRxf/0qDPHNF9zFLtw32SUYkTHw7Vsg2gWtAo8fDQCBzhCtKcARIu0R3RfzLsvrI7Ma6DFJvuzzA/IDDegQHN/pQsvw4NIgoyvwGPGw39gFFsLw4RFg1wuogcFpBcvH+hxi3CXYiS1d8wcL7BPS+YGPzdrw5Vo/kQpEUQHELyUnKE8fShD3LwTYBAA3ZAWBMlQMFcHjM/GhpacN8NQYxKfwrQfOHgf3/eL32fQqMSbMBewoCNcF+PsogfLg07EkQPXqNcg9Txtr/ju/08QIxNoW/EMwDzkbpLXkptDoacHpP/7z1GGBQ4EcK+VEy+90lNBdBJkOAhzuABnYDQTfucAWCQfwAcgfgTJ9GisOtHPd4S//PwS3nNU/m90inyaJw77Ugcn9CVj0Luis1B2DEGlYHxP9+wufGBsdWN81ME4dBUa/fyzhEgSlwexFMaMd1kNKBQUL2RUPv/ECZ+bCJOw14/kYBCUDgQ/r8KQDB5nmGh7jMJ+S2NavOSgoJV1Z8l7aoC/R7DLojfi2gcfb2ADReRzXGC95HUDgCc36xzPr5JZuO+n8gdirUDaqPBYSGOLD940aCShX+QMyHcsXufhNwqUNwJ3wCAAk6+uBCRxrhDIy2aTwGwIp7hUhPTzwFuriHf/OJBW8/v5oBowBxZvy6YH40znuwhzs9TT1+e40Wa4PJgw6FR/WxRAN5AYkf8icKvX8FDFPy0kcABYmLxraINcX0BzbBQLV5gru74HbOk3pCeuzFAzm9TgAHOagG/sQJy4IpfcVC9fEHCTPFheBSA/t7dwQ02YK6VDdyhwuAzQfFMAK7RHk7L7x7vEewPQvABvjgScC7xXI6TgEC9QZvDJLJi800keBHFgY+DfLWBnJ8/o1Ur3/arLLcxRE9msgHPHr9C79Nu4I97Lc9/cAmvo4Adp/F0s22wBL2DciFy4dIBwR29ESCzvc/n/yO+r1yA3o6MDO+d2xN/oDRfrKG+ZH3NIcLk/FUwAj0CfEE+j9Henz4c4LP8cVPeM0CQGaPX/89B8gHNcqD+v5IMUHmxj46OcQETzkPO0JACp1f/rCC9N3AuzHJhsMHfYA0MYkSv88NRwTzvggB9zs0xqs5QrtBhLUANGB6AgcnHPv9gEe8PK8gf3pBDnsEP3zLyTCOgvgBBfTy1PnAPTKHPH8u2vhBvTmyPb63NoqEhn44P4R1xnrOOXn0Ur4/38psRzzzQvqMyrdXfkGKuDSC/X/BCDaVg7uf2j8/BFam/fQ1rcb6y/iKiTvQ7wfQAL9Xi73BBS+OdEAKVZ/CvatZiDtUyHmGmvrE0f7HEAPcxjowToND/sjFiVMDoEO49MI2wxs6CtCsRw+zeM9GPbr+OoT6wMAMQo6KqLqyQiuE+T9ASi18COBAfAbBK8DKtwAU0XGB8EbVizh85kM0LXh6qQ23BTDDBY2DH91GhCpf8P5bTfbV5gF8ATcFfo91utnbLQAEfzaN5lkuJPKLhvht9/35ccD89+qf/UTEe079P0+ptgO02Ps5hmDBhgqvEkcEPL8vAUOGyD04+jW2xxYwUP+1s0XOwSBMsj8+bnY3QBBHPzMCzDx0Z0Q29gJUAURDrvzGO/4H7mBOCTqDeAK+en0yhwI9+r2DY7kCa/t7sUjFCHi+uPn8Zr2gfKnE+vKGgoG3fgb+pUcI+46/ugaZebYQTYi6NPDwVYtgciKCMYBFSoXzBvGGuoooigrHa8SJkVPBgrm4OHz2TYvJdOVti7Q4YFQBk5X0BtB/trYDB/dBqYhSMLr9QX1Px2sUD2B3QfZCUkU6CGo/4EcErTyygGn8+oDHiY07hszBQf3AzQRfwslHeXS4i8p7RZnGwMxQwwIfy313O0S3vToy+J0CxsxFjeuFubUH4Xt+wjyMBwZLvAAC6OBX/vf8ekQATvQ6/wrC/wPdz4bBuIdlQo7IhId9NzMO/xa6yzu7ycR6tDx+fjkIFXuBzTQAAYnLN8egeavGxKD7PcCE7oRPH8cyjEKCj3pGzLTQOPE3vth79E+FQzgHBrpeK1/1pwq7NJCP8HT5/67Bczs2z3ZSPDwMsflmwcb8w==";
+      function decodeBase64ToArrayBuffer(b64) {
+        const bin = atob(b64);
+        const len = bin.length;
+        const out = new Uint8Array(len);
+        for (let i = 0; i < len; i++) out[i] = bin.charCodeAt(i);
+        return out.buffer;
+      }
+      const DEFAULT_SLIDING_TURNS = 14;
+      const SLIDING_TOKEN_HORIZON = 168;
+
+      const GGML_TYPE_NAMES = { 0: "F32", 1: "F16", 2: "Q4_0", 8: "Q8_0" };
+      const HARD_OPEN_TAILS = new Set(["la", ",", ":", "li", "e", "pi", "tan", "kepeken", "en", "anu"]);
+      const PREP_OR_VERB_TAILS = new Set(["lon", "tawa", "sama"]);
+      const PROPN_HEAD_WORDS = new Set(["jan", "ma", "tomo", "toki", "lipu", "kulupu", "nasin", "mun", "soweli", "ilo"]);
+      const AUX_BEFORE_VERB = new Set(["mi", "sina", "li", "o", "ala", "wile", "ken", "kama"]);
+      const ORTHO_ALIASES = { "ali": "ale", "!": ".", ";": "." };
+
+      const FALLBACK_LEXICON_129 = [
+        "li", "e", "la", "pi", "sama", "o", "en", "anu", "seme", "ala",
+        "a", "akesi", "alasa", "ale", "anpa", "ante", "awen", "epiku", "esun",
+        "ijo", "ike", "ilo", "insa", "jaki", "jan", "jelo", "jo",
+        "kala", "kalama", "kama", "kasi", "ken", "kepeken", "kijetesantakalu", "kili", "kin", "kiwen", "ko", "kon", "kule", "kulupu", "kute",
+        "lape", "laso", "lawa", "len", "lete", "lili", "linja", "lipu", "loje", "lon", "luka", "lukin", "lupa",
+        "ma", "mama", "mani", "meli", "mi", "mije", "moku", "moli", "monsi", "monsuta", "mu", "mun", "musi", "mute",
+        "n", "namako", "nanpa", "nasa", "nasin", "nena", "ni", "nimi", "noka",
+        "oko", "olin", "ona", "open",
+        "pakala", "pali", "palisa", "pan", "pana", "pilin", "pimeja", "pini", "pipi", "poka", "poki", "pona", "pu",
+        "seli", "selo", "sewi", "sijelo", "sike", "sin", "sina", "sinpin", "sitelen", "soko", "sona", "soweli", "suli", "suno", "supa", "suwi",
+        "tan", "taso", "tawa", "telo", "tenpo", "toki", "tomo", "tonsi", "tu",
+        "unpa", "uta", "utala", "walo", "wan", "waso", "wawa", "weka", "wile"
+      ];
+
+      const state = {
+        loaded: false,
+        fileName: null,
+        fileBytes: 38464,
+        quantLabel: "GGUF Q8_0",
+        rawBlob: null,
+        ggufModel: null,
+        wllamaInstance: null,
+        wllamaLoadedName: null,
+        generating: false,
+        turnHistory: [],
+        activeCtxCount: 1,
+        messages: [
+          {
+            role: "system",
+            text: "Fetching live v1.2 cartridge (underPlumber-toki-pona-30k-4l-q8_0.gguf, 38,464 B) into browser memory..."
+          }
+        ]
+      };
+
+      const el = {
+        statusDot: document.getElementById("statusDot"),
+        statusTitle: document.getElementById("statusTitle"),
+        statusSub: document.getElementById("statusSub"),
+        ggufUrlInput: document.getElementById("ggufUrlInput"),
+        btnFetchUrl: document.getElementById("btnFetchUrl"),
+        btnPresetHub: document.getElementById("btnPresetHub"),
+        dropZone: document.getElementById("dropZone"),
+        ggufFileInput: document.getElementById("ggufFileInput"),
+        engineSelect: document.getElementById("engineSelect"),
+        metricBytes: document.getElementById("metricBytes"),
+        metricParams: document.getElementById("metricParams"),
+        metricShape: document.getElementById("metricShape"),
+        metricSpeed: document.getElementById("metricSpeed"),
+        bannerBox: document.getElementById("bannerBox"),
+        chatStream: document.getElementById("chatStream"),
+        chatForm: document.getElementById("chatForm"),
+        promptInput: document.getElementById("promptInput"),
+        btnSend: document.getElementById("btnSend"),
+        btnRunRecallDemo: document.getElementById("btnRunRecallDemo"),
+        btnCopyChat: document.getElementById("btnCopyChat"),
+        btnClearChat: document.getElementById("btnClearChat"),
+        tempSlider: document.getElementById("tempSlider"),
+        tempVal: document.getElementById("tempVal"),
+        topPSlider: document.getElementById("topPSlider"),
+        topPVal: document.getElementById("topPVal"),
+        maxTokSlider: document.getElementById("maxTokSlider"),
+        maxTokVal: document.getElementById("maxTokVal"),
+        chkNormalizeTurn: document.getElementById("chkNormalizeTurn"),
+        chkSlidingWindow: document.getElementById("chkSlidingWindow"),
+        chkStopSentence: document.getElementById("chkStopSentence"),
+        winModeBadge: document.getElementById("winModeBadge"),
+        ctxCountLabel: document.getElementById("ctxCountLabel"),
+        ctxBar: document.getElementById("ctxBar"),
+        romPctLabel: document.getElementById("romPctLabel"),
+        romBar: document.getElementById("romBar"),
+        romBytesDetail: document.getElementById("romBytesDetail"),
+        l1PctLabel: document.getElementById("l1PctLabel"),
+        l1Bar: document.getElementById("l1Bar"),
+        l1BytesDetail: document.getElementById("l1BytesDetail"),
+        kvTableBody: document.getElementById("kvTableBody"),
+        tensorTableBody: document.getElementById("tensorTableBody"),
+        btnCopyYaml: document.getElementById("btnCopyYaml"),
+        yamlSnippet: document.getElementById("yamlSnippet"),
+        btnVocabModal: document.getElementById("btnVocabModal"),
+        vocabModal: document.getElementById("vocabModal"),
+        btnCloseVocab: document.getElementById("btnCloseVocab"),
+        vocabGrid: document.getElementById("vocabGrid")
+      };
+
+      function showBanner(msg, kind) {
+        el.bannerBox.classList.remove(
+          "hidden",
+          "bg-sky-500/10", "border-sky-500/30", "text-sky-200",
+          "bg-amber-500/10", "border-amber-500/30", "text-amber-200",
+          "bg-emerald-500/10", "border-emerald-500/30", "text-emerald-200"
+        );
+        if (kind === "ok") {
+          el.bannerBox.classList.add("bg-emerald-500/10", "border-emerald-500/30", "text-emerald-200");
+        } else if (kind === "warn") {
+          el.bannerBox.classList.add("bg-amber-500/10", "border-amber-500/30", "text-amber-200");
+        } else {
+          el.bannerBox.classList.add("bg-sky-500/10", "border-sky-500/30", "text-sky-200");
+        }
+        el.bannerBox.textContent = msg;
+      }
+
+      function copyTextSafe(text, okMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showBanner(okMsg, "ok");
+          }).catch(function () {
+            fallbackCopy(text, okMsg);
+          });
+        } else {
+          fallbackCopy(text, okMsg);
+        }
+      }
+
+      function fallbackCopy(text, okMsg) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showBanner(okMsg, "ok");
+        } catch (err) {
+          showBanner("Clipboard copy unavailable in this frame.", "warn");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function fp16ToFp32(h) {
+        const s = (h & 0x8000) >> 15;
+        const e = (h & 0x7C00) >> 10;
+        const f = h & 0x03FF;
+        if (e === 0) {
+          return (s ? -1 : 1) * Math.pow(2, -14) * (f / 1024);
+        }
+        if (e === 0x1F) {
+          return f ? NaN : ((s ? -1 : 1) * Infinity);
+        }
+        return (s ? -1 : 1) * Math.pow(2, e - 15) * (1 + f / 1024);
+      }
+
+      function stripPiecePrefix(tok) {
+        if (!tok) return "";
+        return String(tok).replace(/^[\u2581\u0120 ]+/, "");
+      }
+
+      function parseGgufBinary(arrayBuffer) {
+        const view = new DataView(arrayBuffer);
+        const bytes = new Uint8Array(arrayBuffer);
+        const dec = new TextDecoder("utf-8");
+        if (arrayBuffer.byteLength < 32) {
+          throw new Error("File too small to be a valid GGUF binary.");
+        }
+        const magic = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
+        if (magic !== "GGUF") {
+          throw new Error("Invalid GGUF header magic.");
+        }
+        let off = 4;
+        const version = view.getUint32(off, true); off += 4;
+        const nTensors = Number(view.getBigUint64(off, true)); off += 8;
+        const nKv = Number(view.getBigUint64(off, true)); off += 8;
+
+        function readStr() {
+          const len = Number(view.getBigUint64(off, true)); off += 8;
+          const s = dec.decode(bytes.subarray(off, off + len));
+          off += len;
+          return s;
+        }
+
+        function readVal(vtype) {
+          switch (vtype) {
+            case 0: { const v = view.getUint8(off); off += 1; return v; }
+            case 1: { const v = view.getInt8(off); off += 1; return v; }
+            case 2: { const v = view.getUint16(off, true); off += 2; return v; }
+            case 3: { const v = view.getInt16(off, true); off += 2; return v; }
+            case 4: { const v = view.getUint32(off, true); off += 4; return v; }
+            case 5: { const v = view.getInt32(off, true); off += 4; return v; }
+            case 6: { const v = view.getFloat32(off, true); off += 4; return v; }
+            case 7: { const v = view.getUint8(off) !== 0; off += 1; return v; }
+            case 8: return readStr();
+            case 9: {
+              const atype = view.getUint32(off, true); off += 4;
+              const alen = Number(view.getBigUint64(off, true)); off += 8;
+              const arr = new Array(alen);
+              for (let i = 0; i < alen; i++) arr[i] = readVal(atype);
+              return arr;
+            }
+            case 10: { const v = Number(view.getBigUint64(off, true)); off += 8; return v; }
+            case 11: { const v = Number(view.getBigInt64(off, true)); off += 8; return v; }
+            case 12: { const v = view.getFloat64(off, true); off += 8; return v; }
+            default: throw new Error("Unsupported GGUF KV type " + vtype);
+          }
+        }
+
+        const kv = {};
+        for (let i = 0; i < nKv; i++) {
+          const k = readStr();
+          const vt = view.getUint32(off, true); off += 4;
+          kv[k] = readVal(vt);
+        }
+
+        const tensorInfos = [];
+        const qtypesSeen = new Set();
+        for (let i = 0; i < nTensors; i++) {
+          const name = readStr();
+          const nd = view.getUint32(off, true); off += 4;
+          const dims = [];
+          for (let d = 0; d < nd; d++) {
+            dims.push(Number(view.getBigUint64(off, true))); off += 8;
+          }
+          const ttype = view.getUint32(off, true); off += 4;
+          const toff = Number(view.getBigUint64(off, true)); off += 8;
+          if (nd === 2) qtypesSeen.add(ttype);
+          tensorInfos.push({ name: name, dims: dims, ttype: ttype, offset: toff });
+        }
+
+        const alignment = kv["general.alignment"] || 32;
+        const dataStart = Math.ceil(off / alignment) * alignment;
+        const tensors = {};
+        let totalParams = 0;
+
+        for (let i = 0; i < tensorInfos.length; i++) {
+          const info = tensorInfos[i];
+          let nel = 1;
+          for (let d = 0; d < info.dims.length; d++) nel *= info.dims[d];
+          totalParams += nel;
+          const p = dataStart + info.offset;
+          const out = new Float32Array(nel);
+
+          if (info.ttype === 0) {
+            for (let j = 0; j < nel; j++) out[j] = view.getFloat32(p + j * 4, true);
+          } else if (info.ttype === 1) {
+            for (let j = 0; j < nel; j++) out[j] = fp16ToFp32(view.getUint16(p + j * 2, true));
+          } else if (info.ttype === 8) {
+            const nb = nel / 32;
+            for (let b = 0; b < nb; b++) {
+              const bp = p + b * 34;
+              const dScale = fp16ToFp32(view.getUint16(bp, true));
+              const base = b * 32;
+              for (let j = 0; j < 32; j++) {
+                out[base + j] = dScale * view.getInt8(bp + 2 + j);
+              }
+            }
+          } else if (info.ttype === 2) {
+            const nb = nel / 32;
+            for (let b = 0; b < nb; b++) {
+              const bp = p + b * 18;
+              const dScale = fp16ToFp32(view.getUint16(bp, true));
+              const base = b * 32;
+              for (let j = 0; j < 16; j++) {
+                const byteVal = bytes[bp + 2 + j];
+                out[base + j] = ((byteVal & 0x0F) - 8) * dScale;
+                out[base + 16 + j] = ((byteVal >> 4) - 8) * dScale;
+              }
+            }
+          } else {
+            throw new Error("Unsupported tensor quantization type " + info.ttype + " on " + info.name);
+          }
+          tensors[info.name] = { data: out, dims: info.dims, ttype: info.ttype, offset: info.offset };
+        }
+
+        const rawTokens = kv["tokenizer.ggml.tokens"] || [];
+        const cleanTokens = new Array(rawTokens.length);
+        const tok2id = {};
+        for (let i = 0; i < rawTokens.length; i++) {
+          const rawT = String(rawTokens[i]);
+          const cleanT = stripPiecePrefix(rawT);
+          cleanTokens[i] = cleanT;
+          tok2id[rawT] = i;
+          if (cleanT && tok2id[cleanT] === undefined) {
+            tok2id[cleanT] = i;
+          }
+        }
+
+        let quantLabel = "GGUF F32";
+        if (qtypesSeen.has(2)) quantLabel = "GGUF Q4_0";
+        else if (qtypesSeen.has(8)) quantLabel = "GGUF Q8_0";
+        else if (qtypesSeen.has(1)) quantLabel = "GGUF F16";
+
+        return {
+          version: version,
+          kv: kv,
+          quantLabel: quantLabel,
+          tensorInfos: tensorInfos,
+          tensors: tensors,
+          totalParams: totalParams,
+          rawTokens: rawTokens,
+          tokens: cleanTokens,
+          tok2id: tok2id,
+          nVocab: cleanTokens.length || kv["llama.vocab_size"] || 140,
+          nLayers: kv["llama.block_count"] || 4,
+          dModel: kv["llama.embedding_length"] || 32,
+          dFf: kv["llama.feed_forward_length"] || 32,
+          nHeads: kv["llama.attention.head_count"] || 4,
+          nKvHeads: kv["llama.attention.head_count_kv"] || 2,
+          nCtx: kv["llama.context_length"] || 512,
+          rmsEps: kv["llama.attention.layer_norm_rms_epsilon"] || 1e-5,
+          ropeTheta: kv["llama.rope.freq_base"] || 10000.0,
+          bosId: kv["tokenizer.ggml.bos_token_id"] !== undefined ? kv["tokenizer.ggml.bos_token_id"] : 1,
+          eosId: kv["tokenizer.ggml.eos_token_id"] !== undefined ? kv["tokenizer.ggml.eos_token_id"] : 2,
+          unkId: kv["tokenizer.ggml.unknown_token_id"] !== undefined ? kv["tokenizer.ggml.unknown_token_id"] : 3
+        };
+      }
+
+      function sanitizePunctuation(rawText) {
+        let s = String(rawText || "")
+          .replace(/！/g, "!")
+          .replace(/？/g, "?")
+          .replace(/。/g, ".")
+          .replace(/，/g, ",")
+          .replace(/：/g, ":");
+        s = s.replace(/[?!]*\?[?!]*/g, "?");
+        s = s.replace(/!+/g, ".");
+        s = s.replace(/\.{2,}/g, ".");
+        return s.trim();
+      }
+
+      function isOpenClauseText(s) {
+        if (!s) return false;
+        const lastCh = s[s.length - 1];
+        if (lastCh === "." || lastCh === "?") return false;
+        if (lastCh === "," || lastCh === ":") return true;
+        const words = s.split(/\s+/).map(function (w) { return w.toLowerCase().replace(/^[,:]+|[,:]+$/g, ""); }).filter(Boolean);
+        if (!words.length) return false;
+        const lastW = words[words.length - 1];
+        if (HARD_OPEN_TAILS.has(lastW)) return true;
+        if (PREP_OR_VERB_TAILS.has(lastW)) {
+          if (words.length === 1) return true;
+          if (words.length >= 3 && !AUX_BEFORE_VERB.has(words[words.length - 2])) return true;
+        }
+        return false;
+      }
+
+      function normalizeChatTurn(raw) {
+        const s = sanitizePunctuation(raw);
+        if (!s) return s;
+        const lastChar = s[s.length - 1];
+        if (lastChar === "." || lastChar === "?" || lastChar === ":") return s;
+        if (isOpenClauseText(s)) return s;
+        const lowWords = s.split(/\s+/).map(function (w) { return w.toLowerCase().replace(/^[,:]+|[,:]+$/g, ""); }).filter(Boolean);
+        let hasXAlaX = false;
+        for (let k = 1; k < lowWords.length - 1; k++) {
+          if (lowWords[k] === "ala" && lowWords[k - 1] === lowWords[k + 1]) {
+            hasXAlaX = true;
+            break;
+          }
+        }
+        const hasSeme = lowWords.indexOf("seme") !== -1;
+        return s + ((hasSeme || hasXAlaX) ? "?" : ".");
+      }
+
+      function encodeTokiPona(text, model) {
+        const pre = sanitizePunctuation(text).replace(/[“”"‘’'«»„`]/g, " ").trim();
+        if (!pre) return [];
+        const rawToks = pre.match(/[A-Za-z0-9]+|[.,:?\[\]!;]/g);
+        if (!rawToks) return [];
+
+        const numId = model.tok2id["<NUM>"] !== undefined ? model.tok2id["<NUM>"] : 4;
+        const propnId = model.tok2id["<PROPN>"] !== undefined ? model.tok2id["<PROPN>"] : model.unkId;
+        const punctIds = new Set([
+          model.tok2id["."], model.tok2id[","], model.tok2id[":"],
+          model.tok2id["?"], model.tok2id["["], model.tok2id["]"]
+        ]);
+        const dotId = model.tok2id["."];
+        const qId = model.tok2id["?"];
+
+        const rawIds = [];
+        for (let i = 0; i < rawToks.length; i++) {
+          const rt = rawToks[i];
+          const mapped = ORTHO_ALIASES[rt] || ORTHO_ALIASES[rt.toLowerCase()] || rt;
+          const prevWord = rawIds.length > 0 ? model.tokens[rawIds[rawIds.length - 1]] : "";
+          const prevIsPropnHead = PROPN_HEAD_WORDS.has(prevWord);
+
+          if (/^[A-Z][a-z]+$/.test(rt) && prevIsPropnHead) {
+            if (rawIds[rawIds.length - 1] !== propnId) rawIds.push(propnId);
+            continue;
+          }
+          if (model.tok2id[mapped] !== undefined) {
+            rawIds.push(model.tok2id[mapped]);
+          } else if (model.tok2id[mapped.toLowerCase()] !== undefined) {
+            rawIds.push(model.tok2id[mapped.toLowerCase()]);
+          } else if (/^\d+$/.test(rt)) {
+            if (!rawIds.length || rawIds[rawIds.length - 1] !== numId) rawIds.push(numId);
+          } else {
+            if (!rawIds.length || rawIds[rawIds.length - 1] !== propnId) rawIds.push(propnId);
+          }
+        }
+
+        const dedup = [];
+        for (let i = 0; i < rawIds.length; i++) {
+          const tid = rawIds[i];
+          if (punctIds.has(tid) && dedup.length > 0 && punctIds.has(dedup[dedup.length - 1])) {
+            if (tid === dotId || tid === qId) {
+              dedup[dedup.length - 1] = tid;
+            }
+            continue;
+          }
+          dedup.push(tid);
+        }
+        return dedup;
+      }
+
+      function decodeTokiPona(ids, model) {
+        const out = [];
+        for (let i = 0; i < ids.length; i++) {
+          const id = ids[i];
+          if (id === 0 || id === model.bosId || id === model.eosId) continue;
+          const t = model.tokens[id] || "<PROPN>";
+          if ((t === "." || t === "," || t === ":" || t === "?") && out.length > 0) {
+            out[out.length - 1] += t;
+          } else {
+            out.push(t);
+          }
+        }
+        return out.join(" ");
+      }
+
+      function matVecMul(W, x, outDim, inDim) {
+        const y = new Float32Array(outDim);
+        for (let r = 0; r < outDim; r++) {
+          let sum = 0.0;
+          const rowOff = r * inDim;
+          for (let c = 0; c < inDim; c++) {
+            sum += W[rowOff + c] * x[c];
+          }
+          y[r] = sum;
+        }
+        return y;
+      }
+
+      function rmsNorm1D(x, w, eps) {
+        const d = x.length;
+        let ms = 0.0;
+        for (let i = 0; i < d; i++) ms += x[i] * x[i];
+        const inv = 1.0 / Math.sqrt(ms / d + eps);
+        const out = new Float32Array(d);
+        for (let i = 0; i < d; i++) out[i] = x[i] * inv * w[i];
+        return out;
+      }
+
+      function createKvCache(m) {
+        const maxCtx = m.nCtx || 512;
+        const kvDim = m.nKvHeads * (m.dModel / m.nHeads);
+        const kCache = new Array(m.nLayers);
+        const vCache = new Array(m.nLayers);
+        for (let l = 0; l < m.nLayers; l++) {
+          kCache[l] = new Float32Array(maxCtx * kvDim);
+          vCache[l] = new Float32Array(maxCtx * kvDim);
+        }
+        return { kCache: kCache, vCache: vCache, kvDim: kvDim };
+      }
+
+      function forwardStepWithKv(tokenId, pos, m, kvState, computeLogits) {
+        const d = m.dModel;
+        const dFf = m.dFf;
+        const nH = m.nHeads;
+        const nKv = m.nKvHeads;
+        const hd = d / nH;
+        const kvDim = kvState.kvDim;
+        const groupRatio = nH / nKv;
+        const scale = 1.0 / Math.sqrt(hd);
+        const emb = m.tensors["token_embd.weight"].data;
+
+        const embOff = tokenId * d;
+        let x = emb.slice(embOff, embOff + d);
+
+        for (let l = 0; l < m.nLayers; l++) {
+          const p = "blk." + l + ".";
+          const an = m.tensors[p + "attn_norm.weight"].data;
+          const wq = m.tensors[p + "attn_q.weight"].data;
+          const wk = m.tensors[p + "attn_k.weight"].data;
+          const wv = m.tensors[p + "attn_v.weight"].data;
+          const wo = m.tensors[p + "attn_output.weight"].data;
+          const fn = m.tensors[p + "ffn_norm.weight"].data;
+          const wg = m.tensors[p + "ffn_gate.weight"].data;
+          const wu = m.tensors[p + "ffn_up.weight"].data;
+          const wd = m.tensors[p + "ffn_down.weight"].data;
+
+          const h = rmsNorm1D(x, an, m.rmsEps);
+          const qt = matVecMul(wq, h, d, d);
+          const kt = matVecMul(wk, h, kvDim, d);
+          const vt = matVecMul(wv, h, kvDim, d);
+
+          for (let pair = 0; pair < hd / 2; pair++) {
+            const freq = 1.0 / Math.pow(m.ropeTheta, (2 * pair) / hd);
+            const ang = pos * freq;
+            const cs = Math.cos(ang);
+            const sn = Math.sin(ang);
+            for (let head = 0; head < nH; head++) {
+              const idx = head * hd + 2 * pair;
+              const x0 = qt[idx];
+              const x1 = qt[idx + 1];
+              qt[idx] = x0 * cs - x1 * sn;
+              qt[idx + 1] = x0 * sn + x1 * cs;
+            }
+            for (let kvh = 0; kvh < nKv; kvh++) {
+              const idx = kvh * hd + 2 * pair;
+              const k0 = kt[idx];
+              const k1 = kt[idx + 1];
+              kt[idx] = k0 * cs - k1 * sn;
+              kt[idx + 1] = k0 * sn + k1 * cs;
+            }
+          }
+
+          const layerK = kvState.kCache[l];
+          const layerV = kvState.vCache[l];
+          const cacheBase = pos * kvDim;
+          layerK.set(kt, cacheBase);
+          layerV.set(vt, cacheBase);
+
+          const attnConcat = new Float32Array(d);
+          const scores = new Float32Array(pos + 1);
+          for (let head = 0; head < nH; head++) {
+            const kvh = Math.floor(head / groupRatio);
+            const qOff = head * hd;
+            const kvOff = kvh * hd;
+            let maxS = -1e30;
+            for (let s = 0; s <= pos; s++) {
+              const sBase = s * kvDim + kvOff;
+              let dot = 0.0;
+              for (let c = 0; c < hd; c++) dot += qt[qOff + c] * layerK[sBase + c];
+              const sc = dot * scale;
+              scores[s] = sc;
+              if (sc > maxS) maxS = sc;
+            }
+            let sumExp = 0.0;
+            for (let s = 0; s <= pos; s++) {
+              const ex = Math.exp(scores[s] - maxS);
+              scores[s] = ex;
+              sumExp += ex;
+            }
+            for (let s = 0; s <= pos; s++) {
+              const w = scores[s] / sumExp;
+              const sBase = s * kvDim + kvOff;
+              for (let c = 0; c < hd; c++) {
+                attnConcat[qOff + c] += w * layerV[sBase + c];
+              }
+            }
+          }
+
+          const oProj = matVecMul(wo, attnConcat, d, d);
+          const x1 = new Float32Array(d);
+          for (let i = 0; i < d; i++) x1[i] = x[i] + oProj[i];
+
+          const h2 = rmsNorm1D(x1, fn, m.rmsEps);
+          const gate = matVecMul(wg, h2, dFf, d);
+          const up = matVecMul(wu, h2, dFf, d);
+          const hid = new Float32Array(dFf);
+          for (let i = 0; i < dFf; i++) {
+            const g = gate[i];
+            hid[i] = (g / (1.0 + Math.exp(-g))) * up[i];
+          }
+          const down = matVecMul(wd, hid, d, dFf);
+          const x2 = new Float32Array(d);
+          for (let i = 0; i < d; i++) x2[i] = x1[i] + down[i];
+          x = x2;
+        }
+
+        if (!computeLogits) return null;
+        const outNorm = rmsNorm1D(x, m.tensors["output_norm.weight"].data, m.rmsEps);
+        const outWeight = m.tensors["output.weight"] ? m.tensors["output.weight"].data : emb;
+        return matVecMul(outWeight, outNorm, m.nVocab, d);
+      }
+
+      function sampleLogitsTopKTopP(logits, temp, topP, topK, banIds) {
+        const copy = new Float32Array(logits);
+        for (let i = 0; i < banIds.length; i++) {
+          const b = banIds[i];
+          if (b !== undefined && b >= 0 && b < copy.length) copy[b] = -1e9;
+        }
+        if (temp <= 0.001) {
+          let best = 0;
+          for (let i = 1; i < copy.length; i++) {
+            if (copy[i] > copy[best]) best = i;
+          }
+          return best;
+        }
+
+        const pairs = new Array(copy.length);
+        for (let i = 0; i < copy.length; i++) {
+          pairs[i] = { id: i, logit: copy[i] / temp };
+        }
+        pairs.sort(function (a, b) { return b.logit - a.logit; });
+
+        const kEff = Math.min(Math.max(1, topK || 8), pairs.length);
+        const topSlice = pairs.slice(0, kEff);
+        const maxL = topSlice[0].logit;
+        let sumExp = 0.0;
+        for (let i = 0; i < topSlice.length; i++) {
+          topSlice[i].p = Math.exp(topSlice[i].logit - maxL);
+          sumExp += topSlice[i].p;
+        }
+
+        let cum = 0.0;
+        const kept = [];
+        for (let i = 0; i < topSlice.length; i++) {
+          const np = topSlice[i].p / sumExp;
+          kept.push({ id: topSlice[i].id, p: np });
+          cum += np;
+          if (cum >= topP && kept.length >= 1) break;
+        }
+        let r = Math.random() * cum;
+        for (let i = 0; i < kept.length; i++) {
+          r -= kept[i].p;
+          if (r <= 0) return kept[i].id;
+        }
+        return kept[kept.length - 1].id;
+      }
+
+      function findTurnBoundaryCut(tokens, maxTailLen, dotId, qId) {
+        if (tokens.length <= maxTailLen) return tokens.slice();
+        const tail = tokens.slice(tokens.length - maxTailLen);
+        const limit = Math.max(0, tail.length - 8);
+        for (let idx = 0; idx < limit; idx++) {
+          if (tail[idx] === dotId || tail[idx] === qId) {
+            return tail.slice(idx + 1);
+          }
+        }
+        return tail;
+      }
+
+      function buildSlidingContextIds(m, windowEnabled, maxNew) {
+        const dotId = m.tok2id["."] !== undefined ? m.tok2id["."] : 5;
+        const qId = m.tok2id["?"] !== undefined ? m.tok2id["?"] : 8;
+        const maxCtx = m.nCtx || 512;
+        const selected = windowEnabled
+          ? state.turnHistory.slice(-DEFAULT_SLIDING_TURNS)
+          : state.turnHistory;
+        let flat = [];
+        for (let i = 0; i < selected.length; i++) {
+          for (let j = 0; j < selected[i].ids.length; j++) flat.push(selected[i].ids[j]);
+        }
+        const budget = windowEnabled
+          ? Math.min(SLIDING_TOKEN_HORIZON, maxCtx - (maxNew + 8))
+          : Math.max(64, maxCtx - (maxNew + 8));
+        if (flat.length > budget) {
+          flat = findTurnBoundaryCut(flat, budget, dotId, qId);
+        }
+        return flat;
+      }
+
+      function populateVocabModal() {
+        el.vocabGrid.innerHTML = "";
+        const words = state.ggufModel
+          ? state.ggufModel.tokens.filter(function (w, idx) { return idx >= 11 && w; })
+          : FALLBACK_LEXICON_129;
+        words.forEach(function (word) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "px-2 py-1 rounded bg-slate-800 hover:bg-sky-600/30 border border-slate-700 hover:border-sky-500/40 text-xs mono text-slate-200 transition";
+          btn.textContent = word;
+          btn.addEventListener("click", function () {
+            const cur = el.promptInput.value.trim();
+            el.promptInput.value = cur ? (cur + " " + word) : word;
+            el.promptInput.focus();
+          });
+          el.vocabGrid.appendChild(btn);
+        });
+      }
+
+      function renderInspector() {
+        const bytes = state.fileBytes;
+        const romPct = Math.min(100, (bytes / 40976) * 100).toFixed(1);
+        const l1Pct = Math.min(100, (bytes / 49152) * 100).toFixed(1);
+        el.romPctLabel.textContent = romPct + "% of ceiling";
+        el.romBar.style.width = romPct + "%";
+        el.romBytesDetail.textContent = bytes.toLocaleString() + " Bytes (" + (state.fileName || "v1.2 4L Q8_0") + ")";
+        el.l1PctLabel.textContent = l1Pct + "% of 48 KiB L1d";
+        el.l1Bar.style.width = l1Pct + "%";
+        el.l1BytesDetail.textContent = (bytes / 1024).toFixed(2) + " KiB resident inside L1 data cache";
+
+        el.kvTableBody.innerHTML = "";
+        el.tensorTableBody.innerHTML = "";
+
+        if (!state.ggufModel) {
+          const blueprintKv = [
+            ["general.architecture", "llama"],
+            ["general.name", "underPlumber-toki-pona-30k-4l-q8_0"],
+            ["llama.vocab_size", "140"],
+            ["llama.block_count", "4"],
+            ["llama.embedding_length", "32"],
+            ["llama.feed_forward_length", "32 (QK=32 minimal)"],
+            ["llama.attention.head_count", "4"],
+            ["llama.attention.head_count_kv", "2 (GQA 4:2, 16D KV)"],
+            ["llama.context_length", "512"]
+          ];
+          blueprintKv.forEach(function (pair) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = "<td class='py-1.5 pr-3 text-slate-300'>" + pair[0] + "</td><td class='py-1.5 text-sky-300'>" + pair[1] + "</td>";
+            el.kvTableBody.appendChild(tr);
+          });
+          const blueprintTensors = [
+            ["token_embd.weight", "[32, 140]", "Q8_0 / Q4_0", "0"],
+            ["blk.0..3.attn_q.weight", "[32, 32]", "Q8_0 / Q4_0", "aligned 32B"],
+            ["blk.0..3.attn_k.weight", "[32, 16]", "Q8_0 / Q4_0", "aligned 32B"],
+            ["blk.0..3.attn_v.weight", "[32, 16]", "Q8_0 / Q4_0", "aligned 32B"],
+            ["blk.0..3.attn_output.weight", "[32, 32]", "Q8_0 / Q4_0", "aligned 32B"],
+            ["blk.0..3.ffn_gate/up/down", "[32, 32]", "Q8_0 / Q4_0", "aligned 32B"],
+            ["output_norm.weight", "[32]", "F32", "aligned 32B"]
+          ];
+          blueprintTensors.forEach(function (t) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = "<td class='py-1.5 pr-3 text-slate-200'>" + t[0] + "</td><td class='py-1.5 pr-3 text-slate-400'>" + t[1] + "</td><td class='py-1.5 pr-3 text-emerald-300'>" + t[2] + "</td><td class='py-1.5 text-slate-400'>" + t[3] + "</td>";
+            el.tensorTableBody.appendChild(tr);
+          });
+          return;
+        }
+
+        const m = state.ggufModel;
+        Object.keys(m.kv).forEach(function (k) {
+          const val = m.kv[k];
+          const disp = Array.isArray(val) ? ("Array[" + val.length + "] (" + val.slice(0, 5).join(", ") + " ...)") : String(val);
+          const tr = document.createElement("tr");
+          const tdK = document.createElement("td");
+          tdK.className = "py-1.5 pr-3 text-slate-300";
+          tdK.textContent = k;
+          const tdV = document.createElement("td");
+          tdV.className = "py-1.5 text-sky-300";
+          tdV.textContent = disp;
+          tr.appendChild(tdK);
+          tr.appendChild(tdV);
+          el.kvTableBody.appendChild(tr);
+        });
+
+        m.tensorInfos.forEach(function (info) {
+          const tr = document.createElement("tr");
+          const tname = GGML_TYPE_NAMES[info.ttype] || ("TYPE_" + info.ttype);
+          tr.innerHTML =
+            "<td class='py-1.5 pr-3 text-slate-200'>" + info.name + "</td>" +
+            "<td class='py-1.5 pr-3 text-slate-400'>[" + info.dims.join(", ") + "]</td>" +
+            "<td class='py-1.5 pr-3 text-emerald-300'>" + tname + "</td>" +
+            "<td class='py-1.5 text-slate-400'>" + info.offset.toLocaleString() + "</td>";
+          el.tensorTableBody.appendChild(tr);
+        });
+      }
+
+      function renderChat() {
+        el.chatStream.innerHTML = "";
+        const winOn = el.chkSlidingWindow.checked;
+        el.winModeBadge.textContent = winOn ? ("win=" + DEFAULT_SLIDING_TURNS) : "win=inf";
+
+        state.messages.forEach(function (msg) {
+          const wrap = document.createElement("div");
+          if (msg.role === "system") {
+            wrap.className = "rounded-xl bg-slate-900/90 border border-slate-800 px-3.5 py-2.5 text-xs text-slate-300";
+            wrap.textContent = msg.text;
+          } else if (msg.role === "user") {
+            wrap.className = "flex justify-end";
+            const b = document.createElement("div");
+            b.className = "max-w-[85%] rounded-2xl rounded-br-sm bg-sky-600/25 border border-sky-500/40 px-3.5 py-2 text-xs sm:text-sm mono text-sky-100";
+            b.textContent = msg.text;
+            wrap.appendChild(b);
+          } else {
+            wrap.className = "flex justify-start";
+            const b = document.createElement("div");
+            b.className = "max-w-[88%] rounded-2xl rounded-bl-sm bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-xs sm:text-sm mono text-slate-100";
+            const textDiv = document.createElement("div");
+            textDiv.textContent = msg.text;
+            b.appendChild(textDiv);
+            if (msg.meta) {
+              const metaDiv = document.createElement("div");
+              metaDiv.className = "mt-1 text-[10px] text-slate-500";
+              metaDiv.textContent = msg.meta;
+              b.appendChild(metaDiv);
+            }
+            wrap.appendChild(b);
+          }
+          el.chatStream.appendChild(wrap);
+        });
+        el.chatStream.scrollTop = el.chatStream.scrollHeight;
+
+        const maxCtx = state.ggufModel ? state.ggufModel.nCtx : 512;
+        const used = state.activeCtxCount;
+        el.ctxCountLabel.textContent = used + " / " + maxCtx + " tokens";
+        el.ctxBar.style.width = Math.min(100, Math.max(0.5, (used / maxCtx) * 100)).toFixed(1) + "%";
+      }
+
+      function highlightActiveVariantButton(fileName) {
+        document.querySelectorAll(".variant-btn").forEach(function (btn) {
+          const isMatch = btn.getAttribute("data-variant") === fileName;
+          btn.className = isMatch
+            ? "variant-btn px-2 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-[10px] mono text-sky-200 transition"
+            : "variant-btn px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] mono text-slate-300 hover:bg-slate-700 transition";
+        });
+      }
+
+      async function mountArrayBuffer(buf, name, sourceTag) {
+        const parsed = parseGgufBinary(buf);
+        state.ggufModel = parsed;
+        state.rawBlob = new Blob([buf], { type: "application/octet-stream" });
+        state.fileName = name;
+        state.fileBytes = buf.byteLength;
+        state.quantLabel = parsed.quantLabel;
+        state.loaded = true;
+        state.wllamaLoadedName = null;
+        state.turnHistory = [];
+        state.activeCtxCount = 1;
+
+        el.statusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0";
+        el.statusTitle.textContent = "Mounted: " + name;
+        el.statusSub.textContent = buf.byteLength.toLocaleString() + " B (" + (buf.byteLength / 1024).toFixed(1) + " KiB) · " + parsed.totalParams.toLocaleString() + " params";
+
+        el.metricBytes.textContent = buf.byteLength.toLocaleString() + " B (" + (buf.byteLength / 1024).toFixed(2) + " KiB)";
+        el.metricParams.textContent = parsed.totalParams.toLocaleString();
+        el.metricShape.textContent = parsed.nLayers + "L · d=" + parsed.dModel + " · KV=" + parsed.nKvHeads + " · FFN=" + parsed.dFf;
+
+        highlightActiveVariantButton(name);
+        populateVocabModal();
+
+        state.messages = [
+          {
+            role: "system",
+            text: "Live cartridge " + name + " (" + buf.byteLength.toLocaleString() + " B / " + (buf.byteLength / 1024).toFixed(2) + " KiB, " + parsed.totalParams.toLocaleString() + " params, " + parsed.quantLabel + ") mounted" + (sourceTag ? (" from " + sourceTag) : "") + ". Ready for multi-turn Toki Pona dialogue, linked poetry, and 14-turn deictic recall."
+          }
+        ];
+        renderChat();
+        renderInspector();
+        showBanner("Mounted " + name + " (" + buf.byteLength.toLocaleString() + " Bytes). Live neural inference active.", "ok");
+      }
+
+      async function fetchCartridgeCascade(urls, cleanName, silentAllFail) {
+        el.btnFetchUrl.disabled = true;
+        let lastErr = null;
+        try {
+          for (let i = 0; i < urls.length; i++) {
+            const candidateUrl = urls[i];
+            try {
+              const resp = await fetch(candidateUrl);
+              if (!resp.ok) {
+                throw new Error("HTTP " + resp.status);
+              }
+              const buf = await resp.arrayBuffer();
+              const resolvedName = cleanName || candidateUrl.split("/").pop().split("?")[0] || DEFAULT_CARTRIDGE;
+              const srcLabel = candidateUrl.indexOf("huggingface.co") !== -1
+                ? "Hugging Face Hub"
+                : (candidateUrl.indexOf("githubusercontent.com") !== -1 ? "GitHub Raw" : "Space Root");
+              el.ggufUrlInput.value = candidateUrl;
+              await mountArrayBuffer(buf, resolvedName, srcLabel);
+              return true;
+            } catch (err) {
+              lastErr = err;
+            }
+          }
+          if (!silentAllFail) {
+            showBanner(
+              "Could not reach remote GGUF (" + (lastErr ? lastErr.message : "network unavailable") + "). Drag and drop a local .gguf file into the mount box above.",
+              "warn"
+            );
+          } else {
+            el.statusTitle.textContent = "Awaiting Local .gguf File";
+            el.statusSub.textContent = "Offline mode — drop .gguf above";
+            state.messages = [
+              {
+                role: "system",
+                text: "Automatic cartridge fetch could not reach Hugging Face Hub in this network environment. Drag and drop any underPlumber .gguf file into the mount box above to run live inference."
+              }
+            ];
+            renderChat();
+          }
+          return false;
+        } finally {
+          el.btnFetchUrl.disabled = false;
+        }
+      }
+
+      async function loadNamedVariant(fileName, silent) {
+        if (fileName === DEFAULT_CARTRIDGE && EMBEDDED_4L_Q8_B64) {
+          if (window.location.protocol === "https:" || window.location.protocol === "http:") {
+            const localPaths = ["./" + fileName, "./gguf/" + fileName];
+            for (let lp = 0; lp < localPaths.length; lp++) {
+              try {
+                const localResp = await fetch(localPaths[lp]);
+                if (localResp.ok) {
+                  const localBuf = await localResp.arrayBuffer();
+                  if (localBuf.byteLength > 1024) {
+                    const magic = String.fromCharCode.apply(null, new Uint8Array(localBuf, 0, 4));
+                    if (magic === "GGUF") {
+                      await mountArrayBuffer(localBuf, fileName, lp === 0 ? "Space Root" : "Local ./gguf/");
+                      return true;
+                    }
+                  }
+                }
+              } catch (_ignore) {}
+            }
+          }
+          const embBuf = decodeBase64ToArrayBuffer(EMBEDDED_4L_Q8_B64);
+          await mountArrayBuffer(embBuf, fileName, "Built-in ROM (v1.2 Gold Master)");
+          return true;
+        }
+        const candidates = [];
+        if (window.location.protocol === "https:" || window.location.protocol === "http:") {
+          candidates.push("./" + fileName);
+          candidates.push("./gguf/" + fileName);
+        }
+        candidates.push(HF_REPO_RESOLVE + fileName);
+        candidates.push(GH_RAW_GGUF + fileName);
+        return fetchCartridgeCascade(candidates, fileName, silent);
+      }
+
+      function cleanWllamaText(raw) {
+        return String(raw || "")
+          .replace(/[\u2581\u0120]/g, " ")
+          .replace(/\s+([.,:?])/g, "$1")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      async function runWllamaGeneration(userTurnText, temp, topP, maxNew, stopSentence) {
+        if (!state.wllamaInstance) {
+          showBanner("Initializing @wllama/wllama 4.1.0 WebAssembly runtime from jsDelivr CDN...", "info");
+          const mod = await import("https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.min.js");
+          const wasmPaths = await import("https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/wasm-from-cdn.js");
+          state.wllamaInstance = new mod.Wllama(wasmPaths.default);
+        }
+        if (state.wllamaLoadedName !== state.fileName) {
+          await state.wllamaInstance.loadModel([state.rawBlob], {
+            n_ctx: state.ggufModel.nCtx || 512,
+            n_threads: 1
+          });
+          state.wllamaLoadedName = state.fileName;
+        }
+
+        const m = state.ggufModel;
+        const winOn = el.chkSlidingWindow.checked;
+        const recentTurns = winOn ? state.turnHistory.slice(-DEFAULT_SLIDING_TURNS) : state.turnHistory;
+        const prefixText = recentTurns.map(function (t) { return t.text; }).join(" ");
+        const fullPrompt = prefixText ? (prefixText + " " + userTurnText) : userTurnText;
+
+        const t0 = performance.now();
+        const res = await state.wllamaInstance.createCompletion({
+          prompt: fullPrompt,
+          max_tokens: maxNew,
+          temperature: temp,
+          top_p: topP
+        });
+        let rawOut = cleanWllamaText(res && res.choices && res.choices[0] ? res.choices[0].text : "");
+        if (stopSentence) {
+          const mEnd = rawOut.search(/[.?!]/);
+          if (mEnd !== -1) {
+            rawOut = rawOut.slice(0, mEnd + 1);
+          }
+        }
+        rawOut = sanitizePunctuation(rawOut) || "pona.";
+
+        const userIds = encodeTokiPona(userTurnText, m);
+        const replyIds = encodeTokiPona(rawOut, m);
+        const elapsedMs = Math.max(0.5, performance.now() - t0);
+        const tokCount = Math.max(1, replyIds.length);
+        const tps = (tokCount / (elapsedMs / 1000)).toFixed(1);
+
+        const isOpen = isOpenClauseText(userTurnText);
+        const displayReply = isOpen ? (userTurnText + " " + rawOut) : rawOut;
+        const turnIds = userIds.concat(replyIds);
+        state.turnHistory.push({ ids: turnIds, text: userTurnText + " " + rawOut });
+        const activeWindowIds = buildSlidingContextIds(m, winOn, 0);
+        state.activeCtxCount = Math.min(m.nCtx || 512, 1 + activeWindowIds.length);
+
+        return {
+          text: displayReply,
+          tokPerSec: tps,
+          latencyMs: elapsedMs.toFixed(1),
+          ctxUsed: state.activeCtxCount,
+          ctxMax: m.nCtx || 512,
+          engine: "wllama 4.1.0 WASM"
+        };
+      }
+
+      function runNativeJsGeneration(userTurnText, temp, topP, maxNew, stopSentence) {
+        const m = state.ggufModel;
+        const winOn = el.chkSlidingWindow.checked;
+        const userIds = encodeTokiPona(userTurnText, m);
+        if (!userIds.length) {
+          return {
+            text: "toki pona.",
+            tokPerSec: "0.0",
+            latencyMs: "0.0",
+            ctxUsed: state.activeCtxCount,
+            ctxMax: m.nCtx || 512,
+            engine: "TypedArray GGUF"
+          };
+        }
+
+        const historyIds = buildSlidingContextIds(m, winOn, maxNew);
+        const maxCtx = m.nCtx || 512;
+        const dotId = m.tok2id["."] !== undefined ? m.tok2id["."] : 5;
+        const qId = m.tok2id["?"] !== undefined ? m.tok2id["?"] : 8;
+        const colonId = m.tok2id[":"] !== undefined ? m.tok2id[":"] : 7;
+        const lBrkId = m.tok2id["["] !== undefined ? m.tok2id["["] : 9;
+        const rBrkId = m.tok2id["]"] !== undefined ? m.tok2id["]"] : 10;
+        const numId = m.tok2id["<NUM>"] !== undefined ? m.tok2id["<NUM>"] : 4;
+
+        let combined = historyIds.concat(userIds);
+        if (combined.length > maxCtx - (maxNew + 2)) {
+          combined = findTurnBoundaryCut(combined, maxCtx - (maxNew + 2), dotId, qId);
+        }
+        const promptIds = [m.bosId].concat(combined);
+
+        const t0 = performance.now();
+        const kvState = createKvCache(m);
+        let logits = null;
+        for (let p = 0; p < promptIds.length; p++) {
+          const isLast = (p === promptIds.length - 1);
+          logits = forwardStepWithKv(promptIds[p], p, m, kvState, isLast);
+        }
+
+        const genIds = [];
+        let curPos = promptIds.length;
+        let stepsEvaluated = 0;
+
+        for (let step = 0; step < maxNew; step++) {
+          if (curPos >= maxCtx - 1) break;
+          const bans = [0, m.bosId, m.unkId, numId, colonId, lBrkId, rBrkId];
+          if (step === 0) {
+            bans.push(m.eosId, dotId, qId);
+          }
+          const nxt = sampleLogitsTopKTopP(logits, temp, topP, 8, bans);
+          stepsEvaluated += 1;
+          if (nxt === m.eosId) break;
+
+          genIds.push(nxt);
+          if (stopSentence && (nxt === dotId || nxt === qId)) {
+            break;
+          }
+          if (step + 1 < maxNew) {
+            logits = forwardStepWithKv(nxt, curPos, m, kvState, true);
+            curPos += 1;
+          }
+        }
+
+        const elapsedMs = Math.max(0.2, performance.now() - t0);
+        const tps = (Math.max(1, stepsEvaluated) / (elapsedMs / 1000)).toFixed(1);
+        const decoded = decodeTokiPona(genIds, m) || "pona.";
+        const normUser = decodeTokiPona(userIds, m);
+        const isOpen = isOpenClauseText(userTurnText);
+        const displayReply = isOpen ? (normUser + " " + decoded) : decoded;
+
+        const turnRecord = userIds.concat(genIds);
+        state.turnHistory.push({ ids: turnRecord, text: normUser + " " + decoded });
+        state.activeCtxCount = Math.min(maxCtx, promptIds.length + genIds.length);
+
+        return {
+          text: displayReply,
+          tokPerSec: tps,
+          latencyMs: elapsedMs.toFixed(1),
+          ctxUsed: state.activeCtxCount,
+          ctxMax: maxCtx,
+          engine: "KV-Cached TypedArray"
+        };
+      }
+
+      async function executeTurn(rawUserText) {
+        const formattedUser = el.chkNormalizeTurn.checked ? normalizeChatTurn(rawUserText) : sanitizePunctuation(rawUserText);
+        if (!formattedUser) return;
+
+        state.messages.push({ role: "user", text: formattedUser });
+        renderChat();
+
+        if (!state.loaded || !state.ggufModel) {
+          const mountedNow = await loadNamedVariant(DEFAULT_CARTRIDGE, true);
+          if (!mountedNow || !state.loaded || !state.ggufModel) {
+            state.messages.push({
+              role: "assistant",
+              text: "No .gguf cartridge is mounted yet. Click Fetch GGUF above or drag and drop a local underPlumber .gguf file to run live weights.",
+              meta: "Awaiting GGUF binary"
+            });
+            renderChat();
+            return;
+          }
+        }
+
+        state.generating = true;
+        el.btnSend.disabled = true;
+        el.btnRunRecallDemo.disabled = true;
+        try {
+          const temp = parseFloat(el.tempSlider.value);
+          const topP = parseFloat(el.topPSlider.value);
+          const maxNew = parseInt(el.maxTokSlider.value, 10);
+          const stopSent = el.chkStopSentence.checked;
+          let result;
+          if (el.engineSelect.value === "wllama_wasm") {
+            result = await runWllamaGeneration(formattedUser, temp, topP, maxNew, stopSent);
+          } else {
+            result = runNativeJsGeneration(formattedUser, temp, topP, maxNew, stopSent);
+          }
+          el.metricSpeed.textContent = result.tokPerSec + " tok/s";
+          const sizeMeta = state.fileBytes.toLocaleString() + " B (" + (state.fileBytes / 1024).toFixed(1) + " KiB) " + state.quantLabel;
+          state.messages.push({
+            role: "assistant",
+            text: result.text,
+            meta: "[" + sizeMeta + " | " + result.latencyMs + " ms | " + result.tokPerSec + " tok/s | ctx " + result.ctxUsed + "/" + result.ctxMax + " tok]"
+          });
+        } catch (err) {
+          showBanner("WASM fallback triggered (" + err.message + "). Switched to built-in KV-Cached TypedArray engine.", "warn");
+          el.engineSelect.value = "native_js";
+          const fallback = runNativeJsGeneration(
+            formattedUser,
+            parseFloat(el.tempSlider.value),
+            parseFloat(el.topPSlider.value),
+            parseInt(el.maxTokSlider.value, 10),
+            el.chkStopSentence.checked
+          );
+          el.metricSpeed.textContent = fallback.tokPerSec + " tok/s";
+          const sizeMeta = state.fileBytes.toLocaleString() + " B (" + (state.fileBytes / 1024).toFixed(1) + " KiB) " + state.quantLabel;
+          state.messages.push({
+            role: "assistant",
+            text: fallback.text,
+            meta: "[" + sizeMeta + " | " + fallback.latencyMs + " ms | " + fallback.tokPerSec + " tok/s | ctx " + fallback.ctxUsed + "/" + fallback.ctxMax + " tok]"
+          });
+        } finally {
+          state.generating = false;
+          el.btnSend.disabled = false;
+          el.btnRunRecallDemo.disabled = false;
+          renderChat();
+        }
+      }
+
+      el.chatForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (state.generating) return;
+        const raw = el.promptInput.value.trim();
+        if (!raw) return;
+        el.promptInput.value = "";
+        await executeTurn(raw);
+      });
+
+      el.btnRunRecallDemo.addEventListener("click", async function () {
+        if (state.generating) return;
+        state.turnHistory = [];
+        state.activeCtxCount = 1;
+        state.messages = [
+          {
+            role: "system",
+            text: "Running 3-turn deictic recall test (mi jo e kala suli. -> pona? -> mi jo e seme?)..."
+          }
+        ];
+        renderChat();
+        const demoTurns = ["mi jo e kala suli.", "pona?", "mi jo e seme?"];
+        for (let i = 0; i < demoTurns.length; i++) {
+          await executeTurn(demoTurns[i]);
+        }
+      });
+
+      // UI Wiring
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tab-btn").forEach(function (b) {
+            b.classList.remove("border-sky-400", "text-sky-300", "font-semibold");
+            b.classList.add("border-transparent", "text-slate-400", "font-medium");
+          });
+          btn.classList.add("border-sky-400", "text-sky-300", "font-semibold");
+          btn.classList.remove("border-transparent", "text-slate-400");
+          document.querySelectorAll(".tab-panel").forEach(function (panel) {
+            panel.classList.toggle("hidden", panel.id !== "tab-" + target);
+          });
+        });
+      });
+
+      document.querySelectorAll(".preset-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          el.promptInput.value = chip.getAttribute("data-preset") || "";
+          el.promptInput.focus();
+        });
+      });
+
+      document.querySelectorAll(".variant-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const vName = btn.getAttribute("data-variant");
+          if (vName && !state.generating) {
+            loadNamedVariant(vName, false);
+          }
+        });
+      });
+
+      el.tempSlider.addEventListener("input", function () { el.tempVal.textContent = parseFloat(el.tempSlider.value).toFixed(2); });
+      el.topPSlider.addEventListener("input", function () { el.topPVal.textContent = parseFloat(el.topPSlider.value).toFixed(2); });
+      el.maxTokSlider.addEventListener("input", function () { el.maxTokVal.textContent = el.maxTokSlider.value; });
+      el.chkSlidingWindow.addEventListener("change", function () {
+        if (state.ggufModel) {
+          const activeIds = buildSlidingContextIds(state.ggufModel, el.chkSlidingWindow.checked, 0);
+          state.activeCtxCount = Math.min(state.ggufModel.nCtx || 512, 1 + activeIds.length);
+        }
+        renderChat();
+      });
+
+      el.btnClearChat.addEventListener("click", function () {
+        state.turnHistory = [];
+        state.activeCtxCount = 1;
+        state.messages = [
+          {
+            role: "system",
+            text: state.loaded
+              ? ("Context window reset (Turn 01, BOS pinned at position 0) for " + state.fileName + ".")
+              : "Context reset. Click Fetch GGUF or drop a v1.2 .gguf binary above to begin live inference."
+          }
+        ];
+        renderChat();
+      });
+
+      el.btnCopyChat.addEventListener("click", function () {
+        const lines = [];
+        let turnIdx = 0;
+        for (let i = 0; i < state.messages.length; i++) {
+          const m = state.messages[i];
+          if (m.role === "user") {
+            turnIdx += 1;
+            const winLabel = el.chkSlidingWindow.checked ? ("win=" + DEFAULT_SLIDING_TURNS) : "win=inf";
+            lines.push("[Turn " + String(turnIdx).padStart(2, "0") + " | " + winLabel + " | chat] toki > " + m.text);
+          } else if (m.role === "assistant") {
+            lines.push("  30k > " + m.text);
+            if (m.meta) lines.push("        " + m.meta);
+            lines.push("");
+          }
+        }
+        copyTextSafe(lines.join("\n").trim() || "No dialogue turns yet.", "Console transcript copied to clipboard.");
+      });
+
+      el.btnCopyYaml.addEventListener("click", function () {
+        copyTextSafe(el.yamlSnippet.textContent, "Static Space README YAML copied to clipboard.");
+      });
+
+      el.btnPresetHub.addEventListener("click", function () {
+        const targetUrl = HF_REPO_RESOLVE + DEFAULT_CARTRIDGE;
+        el.ggufUrlInput.value = targetUrl;
+        fetchCartridgeCascade([targetUrl], DEFAULT_CARTRIDGE, false);
+      });
+
+      el.btnFetchUrl.addEventListener("click", function () {
+        const u = el.ggufUrlInput.value.trim();
+        if (u) {
+          const cleanName = u.split("/").pop().split("?")[0] || DEFAULT_CARTRIDGE;
+          fetchCartridgeCascade([u], cleanName, false);
+        }
+      });
+
+      el.btnVocabModal.addEventListener("click", function () {
+        populateVocabModal();
+        el.vocabModal.classList.remove("hidden");
+      });
+      el.btnCloseVocab.addEventListener("click", function () {
+        el.vocabModal.classList.add("hidden");
+      });
+      el.vocabModal.addEventListener("click", function (e) {
+        if (e.target === el.vocabModal) el.vocabModal.classList.add("hidden");
+      });
+
+      el.ggufFileInput.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        file.arrayBuffer().then(function (buf) {
+          return mountArrayBuffer(buf, file.name, "Local File");
+        }).catch(function (err) {
+          showBanner("Failed to parse .gguf file: " + err.message, "warn");
+        });
+      });
+
+      ["dragenter", "dragover"].forEach(function (evName) {
+        el.dropZone.addEventListener(evName, function (e) {
+          e.preventDefault();
+          el.dropZone.classList.add("border-sky-400", "bg-sky-500/10");
+        });
+      });
+      ["dragleave", "drop"].forEach(function (evName) {
+        el.dropZone.addEventListener(evName, function (e) {
+          e.preventDefault();
+          el.dropZone.classList.remove("border-sky-400", "bg-sky-500/10");
+        });
+      });
+      el.dropZone.addEventListener("drop", function (e) {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!file) return;
+        file.arrayBuffer().then(function (buf) {
+          return mountArrayBuffer(buf, file.name, "Dropped File");
+        }).catch(function (err) {
+          showBanner("Failed to parse dropped .gguf file: " + err.message, "warn");
+        });
+      });
+
+      // Init UI and immediately mount built-in v1.2 4L Q8_0 ROM (then check Space root override if present)
+      populateVocabModal();
+      renderChat();
+      renderInspector();
+      mountArrayBuffer(decodeBase64ToArrayBuffer(EMBEDDED_4L_Q8_B64), DEFAULT_CARTRIDGE, "Built-in ROM (v1.2 Gold Master)").then(function () {
+        if (window.location.protocol === "https:" || window.location.protocol === "http:") {
+          fetch("./" + DEFAULT_CARTRIDGE).then(function (r) {
+            return r.ok ? r.arrayBuffer() : null;
+          }).then(function (buf) {
+            if (buf && buf.byteLength > 1024 && buf.byteLength !== state.fileBytes) {
+              const magic = String.fromCharCode.apply(null, new Uint8Array(buf, 0, 4));
+              if (magic === "GGUF") {
+                mountArrayBuffer(buf, DEFAULT_CARTRIDGE, "Space Root");
+              }
+            }
+          }).catch(function () {});
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

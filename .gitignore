@@ -1,0 +1,46 @@
+# underplumber-project release policy (weights, model configs, docs, and official showcase CLI only)
+*.py
+!toki-pona-30k/showcase_cli.py
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+.venv*/
+venv/
+env/
+
+# Training checkpoints, optimizer states, cached arrays & raw datasets
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.npz
+*.npy
+*.csv
+*.tsv
+*.jsonl
+*.log
+*.tmp
+*.bak
+
+# Local build, evaluation, and internal report artifacts
+*.sh
+*.bat
+*.ps1
+_*build*/
+*private*/
+checkpoints/
+experiment_logs/
+logs/
+data/
+*REPORT*.md
+*ABLATION*.md
+*HANDOFF*.md
+*AUDIT*.json
+*audit*.json
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
