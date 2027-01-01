@@ -157,7 +157,7 @@ All evaluations are measured on a pre-isolated held-out test suite (`1,000` clau
 | `toki-pona-30k/weights/2L/model.safetensors` | `BF16` (`2L` fast) | `58,416` | `2d702c822e4df8bbf66f0092764add1382930b4997693d0ab16d59f81bbed655` |
 | `toki-pona-30k/gguf/underPlumber-toki-pona-30k-2l-q8_0.gguf` | `GGUF Q8_0` (`2L`) | `35,872` | `969f88a5e0e0f6a6a5d56bcc6d97abb18735d9fdc5a5cd89428bd61961c02ed0` |
 | `toki-pona-30k/gguf/underPlumber-toki-pona-30k-2l-q4_0.gguf` | `GGUF Q4_0` (`2L`) | `21,856` | `83583f59f9fbda286e7f03cdffd6824677ec7012c618251189d6ce9f45780c40` |
-| `toki-pona-30k/showcase_cli.py` | Python multi-turn console | `36,513` | `ee54621250ce3698a1d6d6d81fa4a771a7a0fac63f7a762f2b9c1f586e66ec41` |
+| `toki-pona-30k/showcase_cli.py` | Python multi-turn console | `36,404` | `b4d781f9a49ce5efba51b081327e8432fa1490e29f6f3ff91c13f8bde1bbb7b1` |
 | `toki-pona-30k/index.html` | Standalone browser console | `133,770` | `ff8c8fe069b432f8531cde65e32edc49464c5274a1e6b0cd7974e75fdb2c824b` |
 
 ## 7. Scope & Limitations

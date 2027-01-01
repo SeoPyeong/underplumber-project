@@ -719,22 +719,22 @@ def print_banner(
     win_turns: int,
     recorder: TranscriptRecorder,
 ) -> None:
-    win_desc = f"BOS + 최근 {win_turns}턴 슬라이딩" if win_on else "BOS + 무제한 (512 토큰)"
-    log_desc = f"ON ({recorder.display_name})" if recorder.target_path is not None else "OFF (--save-log 로 활성화)"
+    win_desc = f"BOS + recent {win_turns}-turn sliding" if win_on else "BOS + unlimited (512 tokens)"
+    log_desc = f"ON ({recorder.display_name})" if recorder.target_path is not None else "OFF (enable with --save-log)"
     print("=" * 90)
     print(f"  {CONSOLE_TITLE}")
     print("=" * 90)
     print(
-        f"  * 모델 파일 : {info['file']} "
+        f"  * Model File : {info['file']} "
         f"({int(info['bytes']):,} Bytes / {float(info['kib']):.1f} KiB | {int(info['params']):,} params | {info['format']})"
     )
-    print(f"  * 실행 설정 : mode={mode} | temp={temp:.2f} | 컨텍스트={win_desc} | 로그저장={log_desc}")
-    print("  * 대화 예시 :")
-    print("      - 동화 / 문답 : mun pimeja li lukin e telo suli.  ->  mun pimeja li lukin e seme?")
-    print("      - 상태 / 회상 : mi jo e kala suli!  ->  mi jo e seme?  ->  tenpo ni la mi jo e kili.")
-    print("      - 부정 / 범주 : mi moku ala e pan. mi moku e kili. mi moku e seme? / laso li kule anu seme?")
-    print("  * 명령어    : /window [on|off|inf|14] | /model <q8|q4|3l-q8|3l-q4|2l-q8|2l-q4|4l-bf16>")
-    print("                /temp <0.0~1.2> | /mode <chat|complete|verse> | /clear | /reset | /vocab | /quit")
+    print(f"  * Runtime    : mode={mode} | temp={temp:.2f} | window={win_desc} | log={log_desc}")
+    print("  * Examples   :")
+    print("      - Verse / Q&A    : mun pimeja li lukin e telo suli.  ->  mun pimeja li lukin e seme?")
+    print("      - State / Recall : mi jo e kala suli!  ->  mi jo e seme?  ->  tenpo ni la mi jo e kili.")
+    print("      - Negation / Cat : mi moku ala e pan. mi moku e kili. mi moku e seme? / laso li kule anu seme?")
+    print("  * Commands   : /window [on|off|inf|14] | /model <q8|q4|3l-q8|3l-q4|2l-q8|2l-q4|4l-bf16>")
+    print("                 /temp <0.0~1.2> | /mode <chat|complete|verse> | /clear | /reset | /vocab | /quit")
     print("=" * 90)
 
 
@@ -820,7 +820,7 @@ def main() -> None:
                 turn_history.clear()
                 turn_no = 0
                 recorder.add_marker("session reset")
-                print("  -> [컨텍스트 초기화 완료] 새 세션 대기 중 (Turn 01).")
+                print("  -> [Context Reset] Ready for new session (Turn 01).")
                 continue
 
             if cmd in ("/window", "/win"):
@@ -841,26 +841,26 @@ def main() -> None:
                                 window_turns = max(1, min(64, nw))
                                 window_enabled = True
                         except ValueError:
-                            print("  -> 사용법: /window [on|off|inf|14]")
+                            print("  -> Usage: /window [on|off|inf|14]")
                             continue
                 recorder.set_header(model_info, mode, temp, window_enabled, window_turns)
-                desc_w = f"ON (BOS + 최근 {window_turns}턴 슬라이딩)" if window_enabled else "OFF (BOS + 무제한 512 토큰)"
-                print(f"  -> [윈도우 모드 변경] {desc_w}")
+                desc_w = f"ON (BOS + recent {window_turns}-turn sliding)" if window_enabled else "OFF (BOS + unlimited 512 tokens)"
+                print(f"  -> [Sliding Window] {desc_w}")
                 continue
 
             if cmd == "/mode" and len(parts) >= 2 and parts[1].lower() in ("chat", "complete", "verse"):
                 mode = parts[1].lower()
                 recorder.set_header(model_info, mode, temp, window_enabled, window_turns)
-                print(f"  -> [모드 변경] mode = {mode}")
+                print(f"  -> [Mode Updated] mode = {mode}")
                 continue
 
             if cmd == "/temp" and len(parts) >= 2:
                 try:
                     temp = max(0.0, min(1.5, float(parts[1])))
                     recorder.set_header(model_info, mode, temp, window_enabled, window_turns)
-                    print(f"  -> [샘플링 온도 변경] temp = {temp:.2f}")
+                    print(f"  -> [Temperature Updated] temp = {temp:.2f}")
                 except ValueError:
-                    print("  -> 숫자를 입력하세요 (예: /temp 0.0 또는 /temp 0.72)")
+                    print("  -> Enter a numeric value (e.g., /temp 0.0 or /temp 0.72)")
                 continue
 
             if cmd in ("/model", "/quant") and len(parts) >= 2:
@@ -872,21 +872,21 @@ def main() -> None:
                     recorder.add_marker(f"model -> {model_info['file']} ({int(model_info['bytes']):,} B / {float(model_info['kib']):.1f} KiB)")
                     recorder.set_header(model_info, mode, temp, window_enabled, window_turns)
                     print(
-                        f"  -> [모델 전환 완료] {model_info['file']} "
+                        f"  -> [Model Loaded] {model_info['file']} "
                         f"({int(model_info['bytes']):,} Bytes / {float(model_info['kib']):.1f} KiB | {int(model_info['params']):,} params)"
                     )
                 except Exception as exc:
-                    print(f"  -> 모델 전환 오류: {sanitize_display_message(str(exc))}")
+                    print(f"  -> Model switch error: {sanitize_display_message(str(exc))}")
                 continue
 
             if cmd == "/vocab":
                 words = [ID_TO_TOKEN_140[i] for i in range(11, V_140)]
-                print(f"  -> [V=140 공식 토키 포나 어휘 ({len(words)}개 단어 + 구두점/제어 11개)]:")
+                print(f"  -> [V=140 Official Toki Pona Lexicon ({len(words)} words + 11 control/punctuation tokens)]:")
                 for i in range(0, len(words), 15):
                     print("     " + " ".join(words[i : i + 15]))
                 continue
 
-            print("  -> 지원 명령어: /window [on|off|inf|14] | /model <q8|q4|3l-q8|3l-q4|2l-q8|2l-q4|4l-bf16> | /temp <값> | /mode <chat|complete|verse> | /clear | /reset | /vocab | /quit")
+            print("  -> Commands: /window [on|off|inf|14] | /model <q8|q4|3l-q8|3l-q4|2l-q8|2l-q4|4l-bf16> | /temp <val> | /mode <chat|complete|verse> | /clear | /reset | /vocab | /quit")
             continue
 
         max_ctx = int(model_info["ctx"])  # type: ignore[arg-type]
@@ -900,7 +900,7 @@ def main() -> None:
             rng=rng,
         )
         if res is None:
-            print("  -> 유효한 토키 포나 단어를 입력해 주세요 (예: toki! / mi jo e kala suli.).")
+            print("  -> Please enter valid Toki Pona words (e.g., toki! / mi jo e kala suli.).")
             continue
 
         turn_no += 1
@@ -913,7 +913,7 @@ def main() -> None:
             f"ctx {int(res['ctx_used'])}/{int(res['ctx_max'])} tok]"
         )
 
-        tag = "30k" if bool(res["is_reply"]) else "30k (완성)"
+        tag = "30k" if bool(res["is_reply"]) else "30k (complete)"
         print(f"  {tag} > {res['display_text']}")
         print(f"        {hw_line}")
 
